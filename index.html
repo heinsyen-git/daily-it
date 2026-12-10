@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- KEAMANAN: batasi sumber skrip/koneksi (mencegah data dikirim ke situs lain bila ada celah) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; frame-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src https://script.google.com https://script.googleusercontent.com data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; frame-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laporan Harian IT</title>
@@ -250,6 +250,9 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .mcount{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 16px;margin:0 0 12px}.mcount b{font-size:15px}.mc-set{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-left:auto}.mc-set .in{width:110px}
 .mf-no .btn{margin-left:auto}.item .mdel{color:var(--bad)}.mf-foot{display:flex;gap:8px;flex-wrap:wrap}
 .mlang{width:auto;padding:8px 10px}
+.bk-auto{display:flex;gap:8px;align-items:flex-start;margin:10px 0 4px;font-size:13.5px;cursor:pointer}.bk-auto input{margin-top:3px;width:16px;height:16px}
+.bk-list{display:grid;gap:4px;margin:6px 0}.bk-list a{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;background:var(--paper)}
+.bk-list a:hover{border-color:var(--accent)}.bk-list small{color:var(--muted)}.bk-exp{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}.bk-exp label{flex:1;min-width:140px}
 label.f.has-tr{position:relative}
 .trko{position:absolute;right:0;top:-4px;border:1px solid #f3c2c2;background:#fff5f5;color:#b42318;border-radius:999px;font-size:11.5px;font-weight:600;padding:2px 9px;cursor:pointer;font-family:inherit}
 .trko:hover{background:#fde8e8}.trko:disabled{opacity:.6;cursor:wait}
@@ -445,6 +448,18 @@ label.f.has-tr{position:relative}
       <label class="f" style="margin-top:10px">Ulangi PIN baru<input class="in" id="pinNew2" type="password" inputmode="numeric" autocomplete="new-password"></label>
       <button class="btn primary" id="pinSave" style="margin-top:10px">Simpan PIN baru</button>
       <p class="hint" style="margin:10px 0 0">Lupa PIN? Buka Google Sheets, sheet <b>Pengaturan</b>, baris <b>PIN Login</b>.</p>
+    </section>
+    <section class="set-sec" id="bkSec">
+      <h4>Backup &amp; export data</h4>
+      <p class="hint" id="bkStat">Memuat status backup…</p>
+      <button class="btn primary" id="bkNow">☁ Backup ke Google Drive sekarang</button>
+      <label class="bk-auto"><input type="checkbox" id="bkAuto"> Backup otomatis setiap hari (sekitar pukul 01.15, simpan 30 salinan terakhir)</label>
+      <div id="bkList" class="bk-list"></div>
+      <div class="bk-exp">
+        <label class="f">PIN untuk export<input class="in" id="bkPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN"></label>
+        <button class="btn" id="bkExport">⬇ Unduh semua data (Excel)</button>
+      </div>
+      <p class="hint" style="margin:6px 0 0">Backup = salinan utuh database di folder Google Drive “Backup Laporan Harian IT”. Excel = semua sheet diunduh ke perangkat ini (PIN tidak ikut). File lampiran tetap tersimpan di folder Drive “Lampiran Laporan IT”.</p>
     </section>
     <section class="set-sec">
       <h4>Akun</h4>
@@ -931,7 +946,33 @@ $("#attClose").onclick=()=>$("#attDlg").close();
 $("#attDlg").addEventListener("click",e=>{ if(e.target.id==="attDlg") $("#attDlg").close(); });
 
 /* ---------- pengaturan ---------- */
-$("#setBtn").onclick=()=>{ const d=$("#setDlg"); if(INIT&&INIT.security){ $("#secMax").value=INIT.security.maxFail; $("#secLock").value=INIT.security.lockMin; } d.showModal(); };
+$("#setBtn").onclick=()=>{ const d=$("#setDlg"); bkLoad(); if(INIT&&INIT.security){ $("#secMax").value=INIT.security.maxFail; $("#secLock").value=INIT.security.lockMin; } d.showModal(); };
+/* ---------- backup & export ---------- */
+function bkRender(b){ if(!b) return;
+  $("#bkStat").innerHTML=`Backup terakhir: <b>${esc(b.last?fmtDT(b.last):"belum pernah")}</b> · ${b.count} salinan tersimpan · <a href="${esc(b.folder)}" target="_blank" rel="noopener">Buka folder</a>`;
+  $("#bkAuto").checked=!!b.auto;
+  $("#bkList").innerHTML=(b.list||[]).slice(0,5).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><span>📄 ${esc(x.name)}</span><small>Buka ↗</small></a>`).join(""); }
+const fmtDT=s=>{ try{ const d=new Date(s.replace(" ","T")+":00"); return d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"})+" "+s.slice(11,16); }catch(e){ return s; } };
+async function bkLoad(){ try{ bkRender(await run("backupInfo")); }catch(e){ $("#bkStat").textContent=/tidak dikenal: backupInfo/i.test(e.message)?"Fitur backup belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal memuat status backup: "+e.message; } }
+$("#bkNow").onclick=async()=>{ const b=$("#bkNow"), t=b.textContent; b.disabled=true; b.textContent="Membuat backup…";
+  try{ bkRender(await run("backupNow")); toast("✓ Backup tersimpan di Google Drive"); }catch(e){ toast("Gagal backup: "+e.message); } b.disabled=false; b.textContent=t; };
+$("#bkAuto").onchange=async e=>{ const on=e.target.checked; e.target.disabled=true;
+  try{ bkRender(await run("setAutoBackup",on)); toast(on?"Backup otomatis harian aktif":"Backup otomatis dimatikan"); }catch(err){ e.target.checked=!on; toast("Gagal: "+err.message); } e.target.disabled=false; };
+let XLSX_P=null;
+function loadXlsx(){ return XLSX_P||(XLSX_P=new Promise((res,rej)=>{ if(window.XLSX) return res(window.XLSX); const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"; sc.integrity="sha384-OUW9euuUyxyHcAhTqbhI+Iyb8LMssXt/cpz0yXhs9UWG2/R/uaWdakx/4cfww7Vb"; sc.crossOrigin="anonymous"; sc.referrerPolicy="no-referrer"; sc.onload=()=>res(window.XLSX); sc.onerror=()=>{ XLSX_P=null; rej(new Error("Gagal memuat modul Excel. Periksa internet.")); }; document.head.appendChild(sc); })); }
+$("#bkExport").onclick=async()=>{ const pin=$("#bkPin").value.trim(); if(!pin){ toast("Masukkan PIN untuk export"); $("#bkPin").focus(); return; }
+  const b=$("#bkExport"), t=b.textContent; b.disabled=true; b.textContent="Menyiapkan…";
+  try{ const [d,X]=await Promise.all([run("exportAll",pin),loadXlsx()]); $("#bkPin").value="";
+    const wb=X.utils.book_new(), hs={font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"0B6E78"}},alignment:{vertical:"center",wrapText:true}};
+    d.sheets.forEach(sh=>{ const rows=(sh.rows||[]).map(r=>r.map(v=>String(v).length>32000?String(v).slice(0,32000)+"…":v)); const ws=X.utils.aoa_to_sheet(rows.length?rows:[["(kosong)"]]);
+      if(rows.length){ rows[0].forEach((_,c)=>{ const a=X.utils.encode_cell({r:0,c}); if(ws[a]) ws[a].s=hs; });
+        ws["!cols"]=rows[0].map((_,c)=>({wch:Math.min(60,Math.max(8,...rows.slice(0,200).map(r=>String(r[c]||"").length)))})); ws["!freeze"]={xSplit:0,ySplit:1}; ws["!views"]=[{state:"frozen",ySplit:1}]; }
+      X.utils.book_append_sheet(wb,ws,String(sh.name).replace(/[\\\/?*\[\]:]/g," ").slice(0,31)||"Sheet"); });
+    X.writeFile(wb,`Backup-Daily-IT-${d.at}.xlsx`);
+    const n=d.sheets.reduce((a,x)=>a+Math.max(0,(x.rows||[]).length-1),0); toast(`✓ ${d.sheets.length} sheet, ${n} baris diunduh`); }
+  catch(e){ toast(/tidak dikenal: exportAll/i.test(e.message)?"Fitur export belum aktif di server. Perbarui Code.gs.":e.message); }
+  b.disabled=false; b.textContent=t; };
+$("#bkPin").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#bkExport").click(); } });
 $("#setClose").onclick=()=>$("#setDlg").close();
 $("#setDlg").addEventListener("click",e=>{ if(e.target.id==="setDlg") $("#setDlg").close(); });
 $("#setLogout").onclick=()=>logout();
