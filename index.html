@@ -303,7 +303,7 @@ label.f.has-tr{position:relative}
     <div class="seg" id="pubSeg" role="tablist"><button class="on" data-pv="form">Lapor masalah</button><button data-pv="cek">Cek status ticket</button></div>
     <form class="card pub-form" id="pubForm" novalidate>
       <p class="hint" style="margin-top:0">Isi form ini bila ada kendala komputer, printer, internet, email, aplikasi, atau akun. Tim IT akan menindaklanjuti dan Anda mendapat kabar lewat email.</p>
-      <div class="row c2"><label class="f">Nama lengkap *<input class="in" id="pfNama" maxlength="80" autocomplete="name" required></label><label class="f">Divisi / jabatan *<input class="in" id="pfDiv" maxlength="80" required></label></div>
+      <div class="row c2"><label class="f">Nama lengkap *<input class="in" id="pfNama" maxlength="80" autocomplete="name" required></label><label class="f">Divisi *<select class="in" id="pfDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="pfDiv" maxlength="80" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
       <div class="row c2"><label class="f">Email kantor *<input class="in" id="pfEmail" type="email" maxlength="120" autocomplete="email" required></label><label class="f">No. HP / WA (opsional)<input class="in" id="pfTelp" type="tel" maxlength="30" autocomplete="tel"></label></div>
       <div class="row c2"><label class="f">Kategori masalah<select class="in" id="pfKat"></select></label>
         <div class="f"><span>Tingkat urgensi</span><div class="prio" id="pfPrio"></div></div></div>
@@ -1070,6 +1070,14 @@ async function saveTicket(){ const t=TK_CUR; if(!t) return; const st=$("#tkSt").
   catch(e){ toast(e.message.replace(/^KONFLIK:\s*/,"")); if(/KONFLIK/.test(e.message)){ await loadTickets(); const n=TKS&&TKS.find(x=>x.no===t.no); if(n) openTicket(n); } }
   b.disabled=false; b.textContent="Simpan"; }
 
+/* ---------- pilihan divisi (dropdown + "Lainnya…") ---------- */
+const DIV_DEF=["C.E.O","DIRECTOR","COMPANY","ITAS","ITAS LAPANGAN","ACCOUNTING","HRD","LISENCE","CORPORATE DEVELOPMENT","CAFÉ"];
+function divPicker(selId,inId,list,cur){ const sel=$(selId), inp=$(inId); list=(list&&list.length?list:DIV_DEF).slice();
+  sel.innerHTML='<option value="">— Pilih divisi —</option>'+list.map(d=>`<option>${esc(d)}</option>`).join("")+'<option value="__other">Lainnya…</option>';
+  const sync=()=>{ const o=sel.value==="__other"; inp.hidden=!o; if(!o) inp.value=sel.value; else if(list.indexOf(inp.value)>=0) inp.value=""; if(o) inp.focus(); };
+  sel.onchange=sync;
+  sel._set=v=>{ v=String(v||"").trim(); const hit=list.find(d=>d.toUpperCase()===v.toUpperCase()); if(!v){ sel.value=""; inp.value=""; inp.hidden=true; } else if(hit){ sel.value=hit; inp.value=hit; inp.hidden=true; } else { sel.value="__other"; inp.value=v; inp.hidden=false; } };
+  sel._set(cur); }
 /* ---------- catat permintaan dari WhatsApp / telepon / datang langsung ---------- */
 const TK_TARGET={Darurat:15,Tinggi:60,Normal:240,Rendah:1440};   // target respon pertama (menit)
 const SRC_IC={WhatsApp:"💬",Telepon:"☎",["Datang langsung"]:"🚶",Email:"✉",Form:"🌐"};
@@ -1081,7 +1089,7 @@ const toLocalDT=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}
 function parseWa(txt){ const out={msgs:[],who:"",at:null}; String(txt||"").split(/\r?\n/).forEach(l=>{ let m=l.match(/^\[(\d{1,2})[.:](\d{2}),\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})\]\s*([^:]{1,60}):\s?(.*)$/), d;
     if(m) d={h:m[1],mi:m[2],dd:m[3],mm:m[4],yy:m[5],who:m[6],txt:m[7]};
     else if((m=l.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2})[.:](\d{2})\s*-\s*([^:]{1,60}):\s?(.*)$/))) d={dd:m[1],mm:m[2],yy:m[3],h:m[4],mi:m[5],who:m[6],txt:m[7]};
-    if(d){ const y=d.yy.length===2?"20"+d.yy:d.yy; if(!out.at){ const dt=new Date(+y,+d.mm-1,+d.dd,+d.h,+d.mi); if(!isNaN(dt)) out.at=dt; } if(!out.who) out.who=d.who.replace(/^\+?[\d\s-]{8,}$/,"").trim(); out.msgs.push(d.txt); }
+    if(d){ const y=d.yy.length===2?"20"+d.yy:d.yy; if(!out.at){ const dt=new Date(+y,+d.mm-1,+d.dd,+d.h,+d.mi); if(!isNaN(dt)) out.at=dt; } if(!out.who&&!out.phone){ if(/^\+?[\d\s-]{8,}$/.test(d.who.trim())) out.phone=d.who.trim(); else out.who=d.who.trim(); } out.msgs.push(d.txt); }
     else if(l.trim()) out.msgs.push(l.trim()); }); return out; }
 function tkPeople(){ const m=new Map(); (TKS||[]).slice().reverse().forEach(t=>{ if(t.nama) m.set(t.nama.toUpperCase(),{nama:t.nama,divisi:t.divisi,telp:t.telp,email:t.email}); });
   ((R&&R.tasks)||[]).concat(PREV?PREV.tasks:[]).forEach(t=>{ if(t.user&&!m.has(t.user.toUpperCase())) m.set(t.user.toUpperCase(),{nama:t.user,divisi:t.div||"",telp:"",email:""}); }); return m; }
@@ -1092,7 +1100,7 @@ function openWaForm(){ TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Lapt
     <p class="wa-tip">Tip: di WhatsApp Web/Desktop, blok pesan lalu Ctrl+C. Jam dan nama pengirim ikut terbaca.</p>
     <div class="row c2"><label class="f">Masuk lewat<select class="in" id="waSrc">${["WhatsApp","Telepon","Datang langsung","Email"].map(x=>`<option>${x}</option>`).join("")}</select></label>
       <label class="f">Waktu permintaan masuk<input class="in" type="datetime-local" id="waAt" value="${toLocalDT(new Date())}"></label></div>
-    <div class="row c2"><label class="f">Nama pelapor *<input class="in" id="waNama" list="dlTkP" autocomplete="off"></label><label class="f">Divisi<input class="in" id="waDiv" list="dlDiv"></label></div>
+    <div class="row c2"><label class="f">Nama pelapor *<input class="in" id="waNama" list="dlTkP" autocomplete="off"></label><label class="f">Divisi<select class="in" id="waDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="waDiv" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
     <datalist id="dlTkP">${[...ppl.values()].map(p=>`<option value="${esc(p.nama)}">${esc(p.divisi||"")}</option>`).join("")}</datalist>
     <div class="row c2"><label class="f">No. WA<input class="in" id="waTelp" type="tel"></label><label class="f">Email (opsional)<input class="in" id="waEmail" type="email"></label></div>
     <div class="row c2"><label class="f">Kategori<select class="in" id="waKat">${cats.map(c=>`<option>${c}</option>`).join("")}</select></label><div class="f"><span>Urgensi</span><div class="prio" id="waPrio">${["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("")}</div></div></div>
@@ -1102,14 +1110,15 @@ function openWaForm(){ TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Lapt
     <label class="bk-auto" id="waMailL" hidden><input type="checkbox" id="waMail"> Kirim email nomor ticket ke pelapor</label>
     <p class="pub-err" id="waErr"></p>
     <div style="display:flex;gap:8px"><button class="btn primary" id="waSave" type="submit">Simpan ticket</button><button class="btn" type="button" id="waCancel">Batal</button></div></form>`;
+  divPicker("#waDivSel","#waDiv",INIT&&INIT.settings&&INIT.settings.divisions,"");
   const d=$("#tkDlg"); if(!d.open) d.showModal(); setTimeout(()=>$("#waChat").focus(),50);
   let prio="Normal";
   $("#waPrio").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; prio=b.dataset.p; $("#waPrio").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
-  const fillPerson=()=>{ const p=ppl.get($("#waNama").value.trim().toUpperCase()); if(!p) return; if(!$("#waDiv").value) $("#waDiv").value=p.divisi||""; if(!$("#waTelp").value) $("#waTelp").value=p.telp||""; if(!$("#waEmail").value){ $("#waEmail").value=p.email||""; $("#waEmail").dispatchEvent(new Event("input")); } };
+  const fillPerson=()=>{ const p=ppl.get($("#waNama").value.trim().toUpperCase()); if(!p) return; if(!$("#waDiv").value) $("#waDivSel")._set(p.divisi||""); if(!$("#waTelp").value) $("#waTelp").value=p.telp||""; if(!$("#waEmail").value){ $("#waEmail").value=p.email||""; $("#waEmail").dispatchEvent(new Event("input")); } };
   $("#waNama").addEventListener("change",fillPerson);
   $("#waEmail").addEventListener("input",()=>{ const has=/@/.test($("#waEmail").value); $("#waMailL").hidden=!has; $("#waMail").checked=has; });
   $("#waChat").addEventListener("input",()=>{ const w=parseWa($("#waChat").value);
-    if(w.at) $("#waAt").value=toLocalDT(w.at); if(w.who&&!$("#waNama").value){ $("#waNama").value=w.who; fillPerson(); }
+    if(w.at) $("#waAt").value=toLocalDT(w.at); if(w.who&&!$("#waNama").value){ $("#waNama").value=w.who; fillPerson(); } if(w.phone&&!$("#waTelp").value) $("#waTelp").value=w.phone;
     const body=w.msgs.filter(Boolean); $("#waDesk").value=body.join("\n"); if(!$("#waJudul").dataset.typed) $("#waJudul").value=(body[0]||"").slice(0,150);
     $("#waKat").value=(c=>c)(({Hardware:"Komputer / Laptop",Jaringan:"Internet / WiFi",Software:"Aplikasi / Software",Keamanan:"Akun & Password"})[guessCat(body.join(" "))]||(/printer|scan/i.test(body.join(" "))?"Printer / Scanner":/email|outlook/i.test(body.join(" "))?"Email":/password|akun|login/i.test(body.join(" "))?"Akun & Password":$("#waKat").value)); });
   $("#waJudul").addEventListener("input",e=>e.target.dataset.typed=e.target.value?"1":"");
@@ -1151,10 +1160,11 @@ function pubView(v){ $("#pubSeg").querySelectorAll("button").forEach(b=>b.classL
   if(v==="cek"){ const m=pubMine(); $("#pcMine").innerHTML=m.length?`<div class="pc-mine"><span class="hint">Ticket yang pernah Anda kirim dari perangkat ini:</span>${m.map(x=>`<button class="btn" data-mine="${esc(x.no)}|${esc(x.kode)}">${esc(x.no)} · ${esc(x.judul)}</button>`).join("")}</div>`:""; } }
 async function pubInit(){ document.body.classList.add("pubmode"); ["#loading","#login","#actions"].forEach(x=>{ const e=$(x); if(e) e.hidden=true; });
   document.querySelector("header.top").hidden=true; document.querySelector("main").hidden=true; $("#pub").hidden=false; document.title="Helpdesk IT – Lapor Masalah";
-  try{ const m=JSON.parse(localStorage.getItem("lhit-pub")||"{}"); $("#pfNama").value=m.nama||""; $("#pfDiv").value=m.divisi||""; $("#pfEmail").value=m.email||""; $("#pfTelp").value=m.telp||""; }catch(e){}
+  let last={}; try{ last=JSON.parse(localStorage.getItem("lhit-pub")||"{}"); $("#pfNama").value=last.nama||""; $("#pfEmail").value=last.email||""; $("#pfTelp").value=last.telp||""; }catch(e){}
+  divPicker("#pfDivSel","#pfDiv",null,last.divisi);
   $("#pfPrio").innerHTML=["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("");
   $("#pfKat").innerHTML=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"].map(c=>`<option>${esc(c)}</option>`).join("");
-  call("ticketMeta",[]).then(m=>{ if(m.company) $("#pubCo").textContent=m.company; if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
+  call("ticketMeta",[]).then(m=>{ if(m.company) $("#pubCo").textContent=m.company; if(m.divs&&m.divs.length){ const cur=$("#pfDiv").value; divPicker("#pfDivSel","#pfDiv",m.divs,cur); } if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
   if(QS.get("tiket")){ pubView("cek"); $("#pcNo").value=QS.get("tiket"); $("#pcKode").value=QS.get("kode")||""; if(QS.get("kode")) pubCheck(); } else pubView("form"); }
 $("#pubSeg").onclick=e=>{ const b=e.target.closest("[data-pv]"); if(b) pubView(b.dataset.pv); };
 $("#pfPrio").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; PF_PRIO=b.dataset.p; $("#pfPrio").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
@@ -1164,7 +1174,7 @@ $("#pfFile").onchange=async e=>{ const fs=[...e.target.files].slice(0,3-PF_PH.le
 $("#pfPh").onclick=e=>{ const b=e.target.closest("[data-phx]"); if(b){ PF_PH.splice(+b.dataset.phx,1); pfPhRender(); } };
 $("#pubForm").onsubmit=async e=>{ e.preventDefault(); const v=id=>$(id).value.trim(), err=$("#pfErr"); err.textContent="";
   const t={nama:v("#pfNama"),divisi:v("#pfDiv"),email:v("#pfEmail"),telp:v("#pfTelp"),kategori:$("#pfKat").value,prioritas:PF_PRIO,judul:v("#pfJudul"),deskripsi:v("#pfDesk"),website:$("#pfWeb").value,ms:Date.now()-PF_T0,photos:PF_PH};
-  if(!t.nama||!t.divisi||!t.email||!t.judul||!t.deskripsi){ err.textContent="Lengkapi kolom yang bertanda *"; return; }
+  if(!t.nama||!t.divisi||!t.email||!t.judul||!t.deskripsi){ err.textContent=!t.divisi?"Pilih divisi Anda":"Lengkapi kolom yang bertanda *"; return; }
   if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t.email)){ err.textContent="Format email belum benar"; return; }
   const b=$("#pfSend"); b.disabled=true; b.textContent="Mengirim…";
   try{ const r=await call("submitTicket",[t]);
