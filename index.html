@@ -100,6 +100,15 @@ textarea.in{min-height:76px;resize:vertical}
 .actions{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--paper);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .actions-in{max-width:1000px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .st{margin-right:auto;font-size:13px;color:var(--muted)}.st.dirty{color:var(--warn)}
+.srch{margin-bottom:14px;padding:12px 14px}.srch-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.srch-row #sQ{flex:1;min-width:200px}.srch-row select{width:auto}.srch-ic{font-size:18px}
+#sInfo{margin:8px 0 0;font-size:12.5px}#sInfo a{color:var(--accent)}#sList{margin-top:8px}#sList:empty{display:none}
+.sr{display:grid;grid-template-columns:118px 1fr auto;gap:4px 12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.sr .sd{font-size:12.5px;color:var(--muted);line-height:1.35}.sr .sd b{display:block;color:var(--ink,#1d2433);font-size:13.5px}
+.sr .stx{font-size:14.5px;white-space:pre-wrap;word-break:break-word}.sr .smeta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.sr mark{background:#fff1a8;color:#1d2433;border-radius:3px;padding:0 1px}.sr .sb{display:flex;gap:6px}
+.sgrp{font-size:12px;font-weight:600;color:var(--muted);margin:6px 2px 0;text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:640px){.sr{grid-template-columns:1fr}.sr .sb{justify-content:flex-end}}
 .list{display:grid;gap:8px}.item{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .item>div{flex:1;min-width:200px}.item h3{font-size:16px}.item p{margin:0;font-size:13px;color:var(--muted)}
 .pill{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:99px;background:var(--soft);color:var(--muted);margin-left:6px;font-family:"IBM Plex Sans",sans-serif;vertical-align:2px}
@@ -238,6 +247,10 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .mcount{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 16px;margin:0 0 12px}.mcount b{font-size:15px}.mc-set{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-left:auto}.mc-set .in{width:110px}
 .mf-no .btn{margin-left:auto}.item .mdel{color:var(--bad)}.mf-foot{display:flex;gap:8px;flex-wrap:wrap}
 .mlang{width:auto;padding:8px 10px}
+label.f.has-tr{position:relative}
+.trko{position:absolute;right:0;top:-4px;border:1px solid #f3c2c2;background:#fff5f5;color:#b42318;border-radius:999px;font-size:11.5px;font-weight:600;padding:2px 9px;cursor:pointer;font-family:inherit}
+.trko:hover{background:#fde8e8}.trko:disabled{opacity:.6;cursor:wait}
+.trbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 10px;padding:8px 10px;border:1px dashed #f3c2c2;border-radius:10px;background:#fffafa;font-size:13px;color:var(--muted)}
 .mstat{display:flex;flex-direction:column;align-items:flex-end;gap:4px;align-self:center;min-width:220px}.mstat .svbar{width:220px}
 [hidden]{display:none!important}
 @media(max-width:640px){.in,.task .in{font-size:16px}.tabs{width:100%;margin:0}.tab{flex:1;padding:6px 4px;font-size:13px}.actions .btn{flex:1}}
@@ -307,6 +320,13 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 </section>
 
 <section id="v-mine" hidden>
+  <div class="srch card">
+    <div class="srch-row"><span class="srch-ic">🔍</span><input class="in" id="sQ" type="search" placeholder="Cari pekerjaan… misalnya printer, reset password, Budi, VPN" autocomplete="off">
+      <select class="in" id="sRange" title="Rentang waktu"><option value="3">3 bulan terakhir</option><option value="12">12 bulan terakhir</option><option value="0">Semua data</option><option value="m">Bulan yang dipilih</option></select>
+      <button class="btn primary" id="sGo">Cari</button></div>
+    <p class="hint" id="sInfo">Cari di aktivitas, user, divisi, keterangan, kategori, lampiran, kendala, dan catatan. Tekan Enter.</p>
+    <div class="list" id="sList"></div>
+  </div>
   <div class="tools"><label class="f">Bulan<input type="month" class="in" id="mMonth"></label></div>
   <div class="list" id="mList"></div>
 </section>
@@ -345,6 +365,7 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
       <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="mstat"><span class="hint" id="meStat"></span><span class="svbar" id="mpBar" hidden><span class="svtrack"><i id="mpFill"></i></span><b id="mpPct">0%</b></span></span><select class="in mlang" id="meLang" title="Bahasa cetak"><option value="id">🇮🇩 Indonesia</option><option value="en">🇬🇧 English</option><option value="ko">🇰🇷 한국어</option></select><button class="btn" id="mePrint">🖨 Cetak / PDF</button><button class="btn primary" id="meSave">Simpan</button></div>
     </div>
     <div class="card memo-form">
+      <div class="trbar"><button class="btn sm" id="meTrAll" style="color:#b42318">🇰🇷 Terjemahkan semua ke Korea</button><button class="btn sm" id="meTrDel">✕ Hapus baris Korea</button><span>Setiap baris diikuti terjemahan Koreanya, tampil seperti itu juga saat dicetak.</span></div>
       <div class="mf-no"><span>No. Dokumen</span><b id="meNo">otomatis saat disimpan</b><button class="btn sm" id="meRenum" hidden>✎ Ubah nomor</button></div>
       <h3>1. Informasi Penyusun</h3>
       <div class="mf-grid">
@@ -701,6 +722,31 @@ async function loadMine(){ const mo=$("#mMonth").value; if(!CACHE) CACHE=cacheGe
 function renderMine(l){
   setTimeout(()=>prefetchRiwayat(l),300);
   $("#mList").innerHTML=l.length?l.map(r=>`<div class="item"><div><h3>${esc(fmtLong(r.date))} ${pill(r.status)}${r.lembur?`<span class="pill ot">Lembur ${esc(r.lembur)} jam</span>`:""}</h3><p>${r.tasks} aktivitas, ${r.done} selesai${r.approvedBy?`. Disetujui ${esc(r.approvedBy)}`:""}</p></div><button class="btn sm" data-view="${r.date}">Lihat</button><button class="btn sm primary" data-open="${r.date}">Ubah</button><div class="det" data-det="${r.date}" hidden></div></div>`).join(""):'<p class="hint">Belum ada laporan.</p>'; }
+/* ---------- cari pekerjaan ---------- */
+let SQ_SEQ=0;
+function sRange(){ const v=$("#sRange").value, t=new Date(); if(v==="0") return ["",""];
+  if(v==="m"){ const m=$("#mMonth").value||iso(t).slice(0,7); return [m+"-01",m+"-31"]; }
+  const f=new Date(t); f.setMonth(f.getMonth()-(+v)); return [iso(f),""]; }
+function hl(t,words){ let h=esc(t); words.forEach(w=>{ const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); if(e) h=h.replace(new RegExp("("+e+")","gi"),"<mark>$1</mark>"); }); return h; }
+async function doSearch(){ const q=$("#sQ").value.trim(), seq=++SQ_SEQ;
+  if(!q){ $("#sList").innerHTML=""; $("#sInfo").textContent="Cari di aktivitas, user, divisi, keterangan, kategori, lampiran, kendala, dan catatan. Tekan Enter."; return; }
+  const [f,t]=sRange(), words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  $("#sInfo").textContent="Mencari “"+q+"”…"; $("#sGo").disabled=true;
+  try{ const r=await run("searchTasks",q,f,t); if(seq!==SQ_SEQ) return;
+    $("#sInfo").innerHTML=r.total?`Ditemukan <b>${r.total}</b> hasil untuk “${esc(q)}”${r.total>r.items.length?` (ditampilkan ${r.items.length} terbaru)`:""}. <a href="#" id="sClr">Hapus pencarian</a>`:`Tidak ada pekerjaan yang cocok dengan “${esc(q)}” di rentang ini. Coba kata lain atau pilih <b>Semua data</b>. <a href="#" id="sClr">Hapus pencarian</a>`;
+    let last=""; $("#sList").innerHTML=r.items.map(x=>{ const mo=x.date.slice(0,7), g=mo!==last?`<div class="sgrp">${esc(new Date(x.date+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"}))}</div>`:""; last=mo;
+      const meta=[x.user&&"👤 "+x.user, x.div&&"🏢 "+x.div, x.cat&&"🏷 "+x.cat, x.status&&x.status!=="Selesai"&&"⏳ "+x.status, x.att&&"📎 "+x.att+" lampiran"].filter(Boolean);
+      return g+`<div class="sr"><div class="sd"><b>${esc(new Date(x.date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}))}</b>${esc(new Date(x.date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long"}))}${x.time?" · "+esc(x.time):""}</div>
+        <div><div class="stx">${hl(x.desc,words)}</div>${meta.length?`<div class="smeta">${hl(meta.join("  ·  "),words)}</div>`:""}${x.ket?`<div class="smeta">📝 ${hl(x.ket,words)}</div>`:""}</div>
+        <div class="sb"><button class="btn sm primary" data-sopen="${esc(x.date)}">Buka laporan</button></div></div>`; }).join("");
+    const c=$("#sClr"); if(c) c.onclick=ev=>{ ev.preventDefault(); $("#sQ").value=""; doSearch(); $("#sQ").focus(); };
+  }catch(e){ if(seq===SQ_SEQ){ $("#sInfo").textContent=/tidak dikenal: searchTasks/i.test(e.message)?"Fitur cari belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal mencari: "+e.message; } }
+  finally{ if(seq===SQ_SEQ) $("#sGo").disabled=false; } }
+$("#sGo").onclick=doSearch;
+$("#sQ").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
+$("#sQ").addEventListener("search",()=>{ if(!$("#sQ").value) doSearch(); });
+$("#sRange").onchange=()=>{ if($("#sQ").value.trim()) doSearch(); };
+$("#sList").onclick=e=>{ const b=e.target.closest("[data-sopen]"); if(b){ show("write"); loadDate(b.dataset.sopen); } };
 $("#mMonth").onchange=loadMine;
 $("#mList").onclick=async e=>{
   const b=e.target.closest("[data-open]"); if(b){ show("write"); loadDate(b.dataset.open); return; }
@@ -904,7 +950,8 @@ const ML={
 const memoSrcKey=D=>JSON.stringify(["divisi","pengaju","pelaksana","judul","software","pengguna","jumlah","department","subjek","alasan","tujuan","manfaat","rincian","pendapat","penutup"].map(k=>D[k]||"").concat((D.lampiran||[]).map(a=>a.ket||"")));
 async function memoTr(m,lang){ if(lang==="id") return null; const D=m.data||{}, key=memoSrcKey(D); D.tr=D.tr||{};
   if(D.tr[lang]&&D.tr[lang].src===key) return D.tr[lang].t;
-  const t=await run("translateMemo",D,lang); D.tr[lang]={src:key,t}; return t; }
+  const S=Object.assign({},D); delete S.tr; TR_KO.forEach(k=>{ S[k]=stripKo(k,S[k]); });   // baris Korea tidak ikut diterjemahkan ulang
+  const t=await run("translateMemo",S,lang); D.tr[lang]={src:key,t}; return t; }
 let MLANG=(()=>{ try{ return localStorage.getItem("lhit-memo-lang")||"id"; }catch(e){ return "id"; } })();
 async function refreshNext(){ try{ const n=await run("nextMemoNo",iso(new Date())); $("#mNext").textContent=n.no; $("#mNextIn").placeholder=String(n.seq); }catch(e){ $("#mNext").textContent="-"; } }
 $("#mNextSave").onclick=async()=>{ const v=$("#mNextIn").value.trim(); if(!v){ toast("Isi nomor urut berikutnya, misalnya 74"); return; }
@@ -997,6 +1044,35 @@ $("#meRenum").onclick=async()=>{ const cur=MEMO.seq||""; const v=prompt("Nomor u
 $("#meBack").onclick=async()=>{ if(MEMO&&MEMO.id){ await flushMemo(); loadMemos(); return; } if(MEMO_DIRTY&&!confirm("Memo baru belum disimpan ke Google Sheets (draf tetap tersimpan di perangkat). Kembali ke daftar?")) return; loadMemos(); };
 $("#meCancel").onclick=async()=>{ if(!confirm("Batalkan memo "+MEMO.no+"? Nomornya tidak akan dipakai ulang.")) return;
   try{ await run("cancelMemo",MEMO.id); MEMO.status="Batal"; toast("Memo dibatalkan"); loadMemos(); }catch(e){ toast(e.message); } };
+/* ---------- tombol terjemah ke Korea per isian: tiap baris Indonesia diikuti baris Korea ---------- */
+const TR_KO=["judul","software","subjek","alasan","tujuan","manfaat","rincian","pendapat","penutup"];
+const HANGUL=/[ㄱ-ㆎ가-힣]/;
+const TR_SEP=" / ";
+function stripKo(k,v){ v=String(v||""); const el=document.querySelector(`[data-m="${k}"]`);
+  if(el&&el.tagName==="TEXTAREA") return v.split(/\r?\n/).filter(l=>!HANGUL.test(l)).join("\n");
+  const i=v.indexOf(TR_SEP); return i>=0&&HANGUL.test(v.slice(i))?v.slice(0,i):v; }
+async function trField(k){ const el=document.querySelector(`[data-m="${k}"]`); if(!el||!MEMO) return false;
+  const base=stripKo(k,el.value).replace(/\s+$/,""); if(!base.trim()) return false;
+  const isTA=el.tagName==="TEXTAREA", src=isTA?base.split(/\r?\n/):[base.trim()];
+  const need=src.filter(l=>l.trim()&&!HANGUL.test(l)); if(!need.length) return false;
+  const res=await run("translateLines",need,"ko"); let j=0; const out=[];
+  src.forEach(l=>{ out.push(l); if(l.trim()&&!HANGUL.test(l)){ const t=String(res[j++]||"").trim(); if(t&&t!==l.trim()&&HANGUL.test(t)) out.push(t); } });
+  el.value=isTA?out.join("\n"):(out[1]?out[0]+TR_SEP+out[1]:out[0]);
+  MEMO.data[k]=el.value; return true; }
+function trErr(e){ toast(/tidak dikenal: translateLines/i.test(e.message)?"Fitur terjemah belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal menerjemahkan: "+e.message); }
+TR_KO.forEach(k=>{ const el=document.querySelector(`[data-m="${k}"]`), lb=el&&el.closest("label"); if(!lb) return;
+  lb.classList.add("has-tr"); const b=document.createElement("button"); b.type="button"; b.className="trko"; b.dataset.trk=k; b.textContent="🇰🇷 Terjemahkan"; b.title="Tambahkan terjemahan Korea di bawah setiap baris";
+  b.onclick=async e=>{ e.preventDefault(); e.stopPropagation(); b.disabled=true; const t=b.textContent; b.textContent="Menerjemahkan…";
+    try{ if(await trField(k)){ memoTouched(); toast("Terjemahan Korea ditambahkan"); } else toast("Isian kosong atau sudah berbahasa Korea"); }catch(err){ trErr(err); }
+    b.disabled=false; b.textContent=t; };
+  lb.appendChild(b); });
+$("#meTrAll").onclick=async()=>{ const b=$("#meTrAll"), t=b.textContent; b.disabled=true; let n=0, i=0;
+  try{ for(const k of TR_KO){ i++; b.textContent=`Menerjemahkan… ${i}/${TR_KO.length}`; if(await trField(k)) n++; }
+    if(n){ memoTouched(); toast(n+" isian diterjemahkan ke Korea"); } else toast("Tidak ada isian yang perlu diterjemahkan"); }catch(err){ trErr(err); if(n) memoTouched(); }
+  b.disabled=false; b.textContent=t; };
+$("#meTrDel").onclick=()=>{ if(!MEMO) return; let n=0;
+  TR_KO.forEach(k=>{ const el=document.querySelector(`[data-m="${k}"]`); if(!el) return; const v=stripKo(k,el.value); if(v!==el.value){ el.value=v; MEMO.data[k]=v; n++; } });
+  if(n){ memoTouched(); toast("Baris Korea dihapus dari "+n+" isian"); } else toast("Tidak ada baris Korea"); };
 $("#meLang").value=MLANG;
 $("#meLang").onchange=e=>{ MLANG=e.target.value; try{ localStorage.setItem("lhit-memo-lang",MLANG); }catch(_){} if(MLANG!=="id") toast("Cetak / PDF akan diterjemahkan otomatis ke "+(MLANG==="en"?"bahasa Inggris":"bahasa Korea")); };
 $("#mePrint").onclick=()=>{ if(!MEMO.id&&!confirm("Memo belum disimpan, nomor dokumen belum resmi. Tetap cetak pratinjau?")) return; printMemo(MEMO); };
@@ -1005,6 +1081,7 @@ function memoHtml(m,imgs,lang,tr){ lang=lang||"id"; const L=ML[lang]||ML.id, D=l
   const lines=t=>String(t||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const bul=t=>{ const L=lines(t); if(!L.length) return "-"; return "<ul>"+L.map(x=>/^[-–]\s*/.test(x)?`<li class="sub">${esc(x.replace(/^[-–]\s*/,""))}</li>`:`<li>${esc(x)}</li>`).join("")+"</ul>"; };
   const plain=t=>lines(t).map(esc).join("<br>")||"-";
+  const bi=t=>esc(t).replace(/ \/ (?=[^\/]*[\uAC00-\uD7A3])/,"<br>");   // "Indonesia / 한국어" -> dua baris
   const link=t=>esc(t||"").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1">$1</a>');
   const dd=D.tanggal?D.tanggal.slice(8,10)+"/"+D.tanggal.slice(5,7):"";
   const head=`<div class="mh"><img src="${logo}" alt="Woori Consulting"></div>`;
@@ -1020,11 +1097,11 @@ function memoHtml(m,imgs,lang,tr){ lang=lang||"id"; const L=ML[lang]||ML.id, D=l
       <tr><th>${L.by}</th><td>${esc(D.penyusun||"-")}</td><th>${L.cc}</th><td>${esc(D.tembusan||"-")}</td></tr>
       <tr><th>${L.req}</th><td>${esc(D.pengaju||"-")}</td><th>${L.exe}</th><td>${esc(D.pelaksana||"-")}</td></tr>
       <tr><th>${L.no}</th><td colspan="3" class="c">${esc(m.no||L.nono)}</td></tr>
-      <tr><th>${L.subj}</th><td colspan="3" class="c">${esc(D.judul||"-")}</td></tr></table>
+      <tr><th>${L.subj}</th><td colspan="3" class="c">${bi(D.judul||"-")}</td></tr></table>
     <h2>2. ${L.s2}</h2>
-    <table class="mt"><tr><th>${L.sw}</th><td class="c">${esc(D.software||"-")}</td><th>${L.user}</th><td class="c">${esc(D.pengguna||"-")}</td></tr>
+    <table class="mt"><tr><th>${L.sw}</th><td class="c">${bi(D.software||"-")}</td><th>${L.user}</th><td class="c">${esc(D.pengguna||"-")}</td></tr>
       <tr><th>${L.nuser}</th><td class="c">${esc(D.jumlah||"-")}</td><th>${L.dept}</th><td class="c">${esc(D.department||"-")}</td></tr>
-      <tr><th>${L.topic}</th><td colspan="3">${esc(D.subjek||"-")}</td></tr>
+      <tr><th>${L.topic}</th><td colspan="3">${bi(D.subjek||"-")}</td></tr>
       <tr><th>${L.why}</th><td colspan="3">${bul(D.alasan)}</td></tr>
       <tr><th>${L.goal}</th><td colspan="3">${bul(D.tujuan)}</td></tr>
       <tr><th>${L.ben}</th><td colspan="3">${bul(D.manfaat)}</td></tr></table>
@@ -1034,7 +1111,7 @@ function memoHtml(m,imgs,lang,tr){ lang=lang||"id"; const L=ML[lang]||ML.id, D=l
     <table class="mt"><tr><th class="hd">${L.item}</th><th class="hd">${L.det}</th></tr>
       <tr><th>${L.cost}</th><td>${bul(D.rincian)}</td></tr>
       <tr><th>${L.fin}</th><td>${plain(D.pendapat)}</td></tr></table>
-    <p class="close">${esc(D.penutup||L.close)}</p>
+    <p class="close">${bi(D.penutup||L.close)}</p>
   </section>
   ${lamp?`<section class="pg">${head}<h2>4. ${L.s4}</h2>${lamp}</section>`:""}
   </div>`;
