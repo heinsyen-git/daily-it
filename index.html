@@ -256,7 +256,13 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .tk:hover{border-color:var(--accent)}.tk.s-Baru{border-left-color:var(--bad)}.tk.s-Diproses{border-left-color:var(--warn)}.tk.s-Menunggu{border-left-color:var(--ot)}.tk.s-Selesai{border-left-color:var(--ok)}
 .tk h3{font-size:15.5px;margin:0}.tk p{margin:2px 0 0;font-size:13px;color:var(--muted)}.tk .tk-r{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}.tk .tk-r .pill{margin:0 0 4px}
 .pill.urg{background:var(--bad);color:#fff}.pill.hi{background:var(--bad-soft);color:var(--bad)}
-.tkdlg{max-width:720px}.tk-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 16px;font-size:13.5px;margin-bottom:12px}.tk-meta>div>span:first-child{display:block;color:var(--muted);font-size:12px}.tk-meta .pill{margin-left:0}
+.tkdlg{max-width:720px}
+.tk .src{font-size:12px;margin-right:2px}.tk .late{color:var(--bad);font-weight:600}
+.tk-stats h3{font-size:15px;margin:0}.tks-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tks-head input{width:auto}
+.tks-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}.tks-k div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tks-k b{display:block;font-size:22px}.tks-k span{font-size:12px;color:var(--muted)}
+.tks-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.tks-g h4{font-size:13px;margin:0 0 6px;color:var(--muted);font-weight:600}
+.bar{display:grid;grid-template-columns:minmax(80px,1fr) 2fr 34px;gap:8px;align-items:center;font-size:13px;margin-bottom:4px}.bar i{display:block;height:8px;border-radius:4px;background:var(--accent)}.bar em{font-style:normal;text-align:right;color:var(--muted)}
+.wa-tip{font-size:12.5px;color:var(--muted);margin:-4px 0 0}.tk-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 16px;font-size:13.5px;margin-bottom:12px}.tk-meta>div>span:first-child{display:block;color:var(--muted);font-size:12px}.tk-meta .pill{margin-left:0}
 .tk-desc{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14.5px;margin:0 0 12px}
 .tl{list-style:none;margin:0 0 12px;padding:0 0 0 14px;border-left:2px solid var(--line)}.tl li{position:relative;padding:0 0 10px 6px;font-size:13.5px}.tl li:before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .tl li.u:before{background:var(--ot)}.tl small{color:var(--muted)}.tl .nt{white-space:pre-wrap;margin-top:2px}
@@ -456,8 +462,9 @@ label.f.has-tr{position:relative}
 <section id="v-ticket" hidden>
   <div class="tk-tools">
     <div class="seg" id="tkSeg" role="tablist" aria-label="Filter ticket"><button class="on" data-tf="aktif">Aktif</button><button data-tf="Baru">Baru</button><button data-tf="Diproses">Diproses</button><button data-tf="Menunggu user">Menunggu user</button><button data-tf="Selesai">Selesai</button><button data-tf="semua">Semua</button></div>
-    <div class="tk-row"><input class="in" id="tkQ" type="search" placeholder="Cari no. ticket, nama, divisi, masalah…" autocomplete="off"><button class="btn" id="tkRefresh" title="Muat ulang">↻</button><button class="btn primary" id="tkCopy">🔗 Salin link form lapor</button></div>
+    <div class="tk-row"><button class="btn primary" id="tkWa">＋ Catat dari WA / telepon</button><input class="in" id="tkQ" type="search" placeholder="Cari no. ticket, nama, divisi, masalah…" autocomplete="off"><button class="btn" id="tkStatBtn" aria-pressed="false">📊 Statistik</button><button class="btn" id="tkRefresh" title="Muat ulang">↻</button><button class="btn" id="tkCopy">🔗 Link form lapor</button></div>
   </div>
+  <div class="card tk-stats" id="tkStats" hidden></div>
   <div class="list" id="tkList"><p class="hint">Memuat…</p></div>
 </section>
 
@@ -1013,12 +1020,12 @@ function ago(s){ if(!s) return ""; const d=new Date(String(s).replace(" ","T")),
   if(m<1) return "baru saja"; if(m<60) return m+" menit lalu"; if(m<1440) return Math.round(m/60)+" jam lalu"; if(m<2880) return "kemarin"; return d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}); }
 function tkBadge(n){ const b=$("#tkBadge"); if(!b) return; b.hidden=!n; b.textContent=n>99?"99+":String(n||""); }
 async function loadTickets(){ if(!TKS){ try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.tks){ TKS=CACHE.tks; renderTickets(); } }catch(e){} }
-  try{ TKS=await run("listTickets"); if(CACHE){ CACHE.tks=TKS; cacheSave(); } renderTickets(); tkBadge(TKS.filter(t=>t.status==="Baru").length); }
+  try{ TKS=await run("listTickets"); if(CACHE){ CACHE.tks=TKS; cacheSave(); } renderTickets(); renderTkStats(); tkBadge(TKS.filter(t=>t.status==="Baru").length); }
   catch(e){ $("#tkList").innerHTML=`<p class="hint" style="color:var(--bad)">${esc(/tidak dikenal: listTickets/i.test(e.message)?"Fitur ticket belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal memuat ticket: "+e.message)}</p>`; } }
 function renderTickets(){ if(!TKS) return; const q=$("#tkQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const l=TKS.filter(t=>(TKF==="semua"||(TKF==="aktif"?/^(Baru|Diproses|Menunggu user)$/.test(t.status):t.status===TKF))&&q.every(w=>[t.no,t.nama,t.divisi,t.judul,t.deskripsi,t.kategori,t.email].join(" ").toLowerCase().indexOf(w)>=0));
   const rank={Darurat:0,Tinggi:1,Normal:2,Rendah:3}; if(TKF==="aktif") l.sort((a,b)=>(a.status==="Baru"?0:1)-(b.status==="Baru"?0:1)||rank[a.prioritas]-rank[b.prioritas]||(a.dibuat<b.dibuat?1:-1));
-  $("#tkList").innerHTML=l.length?l.map(t=>`<button class="tk s-${esc(t.status.split(" ")[0])}" data-tk="${esc(t.no)}"><div><h3>${esc(t.judul)}</h3><p>${esc(t.no)} · ${esc(t.nama)} · ${esc(t.divisi)} · ${esc(t.kategori)}${t.lampiran&&t.lampiran.length?` · 📷 ${t.lampiran.length}`:""}</p></div>
+  $("#tkList").innerHTML=l.length?l.map(t=>`<button class="tk s-${esc(t.status.split(" ")[0])}" data-tk="${esc(t.no)}"><div><h3>${esc(t.judul)}</h3><p><span class="src" title="Masuk lewat ${esc(t.sumber||"Form")}">${SRC_IC[t.sumber]||"🌐"}</span>${esc(t.no)} · ${esc(t.nama)} · ${esc(t.divisi)} · ${esc(t.kategori)}${t.lampiran&&t.lampiran.length?` · 📷 ${t.lampiran.length}`:""}${tkLate(t)?` · <span class="late">⚠ belum direspon ${esc(fmtDur(dmin(t.dibuat)))}</span>`:t.direspon?` · direspon ${esc(fmtDur(dmin(t.dibuat,t.direspon)))}`:""}</p></div>
     <div class="tk-r">${prPill(t.prioritas)}${tkPill(t.status)}<br>${esc(ago(t.status==="Selesai"?t.selesai:t.dibuat))}</div></button>`).join(""):`<p class="hint">${TKS.length?"Tidak ada ticket pada filter ini.":"Belum ada ticket. Bagikan link form lapor ke karyawan (tombol 🔗 di atas)."}</p>`; }
 $("#tkSeg").onclick=e=>{ const b=e.target.closest("[data-tf]"); if(!b) return; TKF=b.dataset.tf; $("#tkSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); renderTickets(); };
 $("#tkQ").addEventListener("input",()=>renderTickets());
@@ -1032,7 +1039,7 @@ function openTicket(t){ if(!t) return; TK_CUR=t; $("#tkNo").textContent=t.no+" �
   const wa=waLink(t.telp);
   $("#tkBody").innerHTML=`<div class="tk-meta"><div><span>Pelapor</span>${esc(t.nama)}</div><div><span>Divisi</span>${esc(t.divisi)}</div>
     <div><span>Email</span><a href="mailto:${esc(t.email)}">${esc(t.email)}</a></div>${t.telp?`<div><span>HP / WA</span>${wa?`<a href="${esc(wa)}" target="_blank" rel="noopener">${esc(t.telp)}</a>`:esc(t.telp)}</div>`:""}
-    <div><span>Kategori</span>${esc(t.kategori)}</div><div><span>Urgensi</span>${prPill(t.prioritas)||esc(t.prioritas)}</div><div><span>Status</span>${tkPill(t.status)}</div></div>
+    <div><span>Kategori</span>${esc(t.kategori)}</div><div><span>Urgensi</span>${prPill(t.prioritas)||esc(t.prioritas)}</div><div><span>Status</span>${tkPill(t.status)}</div><div><span>Masuk lewat</span>${SRC_IC[t.sumber]||"🌐"} ${esc(t.sumber||"Form")}</div><div><span>Waktu respon</span>${t.direspon?esc(fmtDur(dmin(t.dibuat,t.direspon))):"belum"}${t.selesai?` · selesai ${esc(fmtDur(dmin(t.dibuat,t.selesai)))}`:""}</div></div>
     <p class="tk-desc">${esc(t.deskripsi)}</p>
     ${t.lampiran&&t.lampiran.length?`<div class="atts" style="margin-bottom:12px">${t.lampiran.map((a,k)=>`<span class="chip"><button class="chip-open" data-tkatt="${k}">🖼 ${esc(a.name)}</button></span>`).join("")}</div>`:""}
     <h4 style="margin:0 0 8px;font-size:14px">Riwayat</h4>${tlHtml(t.riwayat)}
@@ -1062,6 +1069,79 @@ async function saveTicket(){ const t=TK_CUR; if(!t) return; const st=$("#tkSt").
     if(r.activity){ if(CACHE){ delete CACHE.rep[r.today]; cacheSave(); } try{ const g=await getRep(r.today); if(R&&R.date===r.today&&!dirty) applyReport(r.today,g); }catch(_){} } }
   catch(e){ toast(e.message.replace(/^KONFLIK:\s*/,"")); if(/KONFLIK/.test(e.message)){ await loadTickets(); const n=TKS&&TKS.find(x=>x.no===t.no); if(n) openTicket(n); } }
   b.disabled=false; b.textContent="Simpan"; }
+
+/* ---------- catat permintaan dari WhatsApp / telepon / datang langsung ---------- */
+const TK_TARGET={Darurat:15,Tinggi:60,Normal:240,Rendah:1440};   // target respon pertama (menit)
+const SRC_IC={WhatsApp:"💬",Telepon:"☎",["Datang langsung"]:"🚶",Email:"✉",Form:"🌐"};
+const dmin=(a,b)=>{ const x=new Date(String(a).replace(" ","T")), y=b?new Date(String(b).replace(" ","T")):new Date(); return (y-x)/60000; };
+function fmtDur(m){ if(m==null||isNaN(m)) return "-"; m=Math.max(0,Math.round(m)); if(m<60) return m+" mnt"; if(m<1440) return Math.floor(m/60)+" j "+(m%60?m%60+" m":""); const d=Math.floor(m/1440), h=Math.round((m%1440)/60); return d+" hari"+(h?" "+h+" j":""); }
+function tkLate(t){ return t.status==="Baru"&&dmin(t.dibuat)>(TK_TARGET[t.prioritas]||240); }
+const toLocalDT=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+/* baca teks chat WhatsApp yang ditempel: "[09.15, 10/12/2026] Budi: ..." atau "10/12/26 09.15 - Budi: ..." */
+function parseWa(txt){ const out={msgs:[],who:"",at:null}; String(txt||"").split(/\r?\n/).forEach(l=>{ let m=l.match(/^\[(\d{1,2})[.:](\d{2}),\s*(\d{1,2})\/(\d{1,2})\/(\d{2,4})\]\s*([^:]{1,60}):\s?(.*)$/), d;
+    if(m) d={h:m[1],mi:m[2],dd:m[3],mm:m[4],yy:m[5],who:m[6],txt:m[7]};
+    else if((m=l.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2})[.:](\d{2})\s*-\s*([^:]{1,60}):\s?(.*)$/))) d={dd:m[1],mm:m[2],yy:m[3],h:m[4],mi:m[5],who:m[6],txt:m[7]};
+    if(d){ const y=d.yy.length===2?"20"+d.yy:d.yy; if(!out.at){ const dt=new Date(+y,+d.mm-1,+d.dd,+d.h,+d.mi); if(!isNaN(dt)) out.at=dt; } if(!out.who) out.who=d.who.replace(/^\+?[\d\s-]{8,}$/,"").trim(); out.msgs.push(d.txt); }
+    else if(l.trim()) out.msgs.push(l.trim()); }); return out; }
+function tkPeople(){ const m=new Map(); (TKS||[]).slice().reverse().forEach(t=>{ if(t.nama) m.set(t.nama.toUpperCase(),{nama:t.nama,divisi:t.divisi,telp:t.telp,email:t.email}); });
+  ((R&&R.tasks)||[]).concat(PREV?PREV.tasks:[]).forEach(t=>{ if(t.user&&!m.has(t.user.toUpperCase())) m.set(t.user.toUpperCase(),{nama:t.user,divisi:t.div||"",telp:"",email:""}); }); return m; }
+function openWaForm(){ TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"];
+  $("#tkNo").textContent="Ticket baru dari luar form"; $("#tkTitle").textContent="Catat permintaan user";
+  $("#tkBody").innerHTML=`<form id="waF" class="pub-form" novalidate>
+    <label class="f">Tempel chat WhatsApp di sini (opsional)<textarea class="in" id="waChat" rows="4" placeholder="Salin pesan dari WhatsApp lalu tempel. Nama, jam masuk, dan isi akan terisi otomatis."></textarea></label>
+    <p class="wa-tip">Tip: di WhatsApp Web/Desktop, blok pesan lalu Ctrl+C. Jam dan nama pengirim ikut terbaca.</p>
+    <div class="row c2"><label class="f">Masuk lewat<select class="in" id="waSrc">${["WhatsApp","Telepon","Datang langsung","Email"].map(x=>`<option>${x}</option>`).join("")}</select></label>
+      <label class="f">Waktu permintaan masuk<input class="in" type="datetime-local" id="waAt" value="${toLocalDT(new Date())}"></label></div>
+    <div class="row c2"><label class="f">Nama pelapor *<input class="in" id="waNama" list="dlTkP" autocomplete="off"></label><label class="f">Divisi<input class="in" id="waDiv" list="dlDiv"></label></div>
+    <datalist id="dlTkP">${[...ppl.values()].map(p=>`<option value="${esc(p.nama)}">${esc(p.divisi||"")}</option>`).join("")}</datalist>
+    <div class="row c2"><label class="f">No. WA<input class="in" id="waTelp" type="tel"></label><label class="f">Email (opsional)<input class="in" id="waEmail" type="email"></label></div>
+    <div class="row c2"><label class="f">Kategori<select class="in" id="waKat">${cats.map(c=>`<option>${c}</option>`).join("")}</select></label><div class="f"><span>Urgensi</span><div class="prio" id="waPrio">${["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("")}</div></div></div>
+    <label class="f">Judul *<input class="in" id="waJudul" maxlength="150" placeholder="Otomatis dari baris pertama chat bila dikosongkan"></label>
+    <label class="f">Detail permintaan<textarea class="in" id="waDesk" rows="3"></textarea></label>
+    <div class="row c2"><label class="f">Status sekarang<select class="in" id="waSt"><option>Diproses</option><option>Selesai</option><option>Baru</option><option>Menunggu user</option></select></label><label class="f">Catatan tindakan<input class="in" id="waNote" placeholder="Contoh: Sudah direset, user bisa login"></label></div>
+    <label class="bk-auto" id="waMailL" hidden><input type="checkbox" id="waMail"> Kirim email nomor ticket ke pelapor</label>
+    <p class="pub-err" id="waErr"></p>
+    <div style="display:flex;gap:8px"><button class="btn primary" id="waSave" type="submit">Simpan ticket</button><button class="btn" type="button" id="waCancel">Batal</button></div></form>`;
+  const d=$("#tkDlg"); if(!d.open) d.showModal(); setTimeout(()=>$("#waChat").focus(),50);
+  let prio="Normal";
+  $("#waPrio").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; prio=b.dataset.p; $("#waPrio").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
+  const fillPerson=()=>{ const p=ppl.get($("#waNama").value.trim().toUpperCase()); if(!p) return; if(!$("#waDiv").value) $("#waDiv").value=p.divisi||""; if(!$("#waTelp").value) $("#waTelp").value=p.telp||""; if(!$("#waEmail").value){ $("#waEmail").value=p.email||""; $("#waEmail").dispatchEvent(new Event("input")); } };
+  $("#waNama").addEventListener("change",fillPerson);
+  $("#waEmail").addEventListener("input",()=>{ const has=/@/.test($("#waEmail").value); $("#waMailL").hidden=!has; $("#waMail").checked=has; });
+  $("#waChat").addEventListener("input",()=>{ const w=parseWa($("#waChat").value);
+    if(w.at) $("#waAt").value=toLocalDT(w.at); if(w.who&&!$("#waNama").value){ $("#waNama").value=w.who; fillPerson(); }
+    const body=w.msgs.filter(Boolean); $("#waDesk").value=body.join("\n"); if(!$("#waJudul").dataset.typed) $("#waJudul").value=(body[0]||"").slice(0,150);
+    $("#waKat").value=(c=>c)(({Hardware:"Komputer / Laptop",Jaringan:"Internet / WiFi",Software:"Aplikasi / Software",Keamanan:"Akun & Password"})[guessCat(body.join(" "))]||(/printer|scan/i.test(body.join(" "))?"Printer / Scanner":/email|outlook/i.test(body.join(" "))?"Email":/password|akun|login/i.test(body.join(" "))?"Akun & Password":$("#waKat").value)); });
+  $("#waJudul").addEventListener("input",e=>e.target.dataset.typed=e.target.value?"1":"");
+  $("#waCancel").onclick=()=>$("#tkDlg").close();
+  $("#waF").onsubmit=async e=>{ e.preventDefault(); const v=id=>$(id).value.trim(); $("#waErr").textContent="";
+    const t={sumber:$("#waSrc").value,diterima:$("#waAt").value.replace("T"," "),nama:v("#waNama"),divisi:v("#waDiv"),telp:v("#waTelp"),email:v("#waEmail"),kategori:$("#waKat").value,prioritas:prio,judul:v("#waJudul")||v("#waDesk").split("\n")[0],deskripsi:v("#waDesk"),st:$("#waSt").value,note:v("#waNote"),notify:$("#waMail").checked};
+    if(!t.nama||!t.judul){ $("#waErr").textContent="Isi nama pelapor dan judul/isi permintaan"; return; }
+    const b=$("#waSave"); b.disabled=true; b.textContent="Menyimpan…"; const today=iso(new Date());
+    try{ if(R&&R.date===today&&dirty&&!RO) await save(false,true);
+      const r=await run("createTicketIt",t); TKS=[r.ticket].concat(TKS||[]); renderTickets(); renderTkStats(); tkBadge(TKS.filter(x=>x.status==="Baru").length); openTicket(r.ticket);
+      toast(`✓ ${r.ticket.no} tercatat`+(r.activity?" & masuk aktivitas hari ini":""));
+      if(r.activity){ if(CACHE){ delete CACHE.rep[r.today]; cacheSave(); } try{ const g=await getRep(r.today); if(R&&R.date===r.today&&!dirty) applyReport(r.today,g); }catch(_){} } }
+    catch(ex){ $("#waErr").textContent=/tidak dikenal: createTicketIt/i.test(ex.message)?"Fitur ini belum aktif di server. Perbarui Code.gs (Versi baru).":ex.message; b.disabled=false; b.textContent="Simpan ticket"; } }; }
+$("#tkWa").onclick=()=>{ if(!TKS) loadTickets(); openWaForm(); };
+
+/* ---------- statistik ticket per bulan ---------- */
+let TK_SM=null;
+function barList(map,total){ const arr=[...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6), mx=arr.length?arr[0][1]:1;
+  return arr.length?arr.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.max(4,n/mx*100)}%"></i><em>${n}</em></div>`).join(""):'<p class="hint">-</p>'; }
+function renderTkStats(){ const box=$("#tkStats"); if(box.hidden||!TKS) return; TK_SM=TK_SM||iso(new Date()).slice(0,7);
+  const L=TKS.filter(t=>String(t.dibuat).slice(0,7)===TK_SM), cnt=k=>{ const m=new Map(); L.forEach(t=>m.set(t[k]||"-",(m.get(t[k]||"-")||0)+1)); return m; };
+  const resp=L.filter(t=>t.direspon).map(t=>({t,m:dmin(t.dibuat,t.direspon)})), done=L.filter(t=>t.selesai).map(t=>dmin(t.dibuat,t.selesai));
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null, med=a=>{ if(!a.length) return null; const s=a.slice().sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; };
+  const inT=resp.filter(x=>x.m<=(TK_TARGET[x.t.prioritas]||240)).length, pct=resp.length?Math.round(inT/resp.length*100):null;
+  const ml=new Date(TK_SM+"-01T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  box.innerHTML=`<div class="tks-head"><h3>Statistik ticket ${esc(ml)}</h3><input type="month" class="in" id="tkSm" value="${TK_SM}"></div>
+    <div class="tks-k"><div><b>${L.length}</b><span>Total permintaan</span></div><div><b>${L.filter(t=>t.status==="Selesai").length}</b><span>Selesai</span></div><div><b>${L.filter(t=>/^(Baru|Diproses|Menunggu user)$/.test(t.status)).length}</b><span>Masih terbuka</span></div>
+      <div><b>${fmtDur(med(resp.map(x=>x.m)))}</b><span>Median waktu respon</span></div><div><b>${fmtDur(avg(done))}</b><span>Rata-rata sampai selesai</span></div><div><b>${pct==null?"-":pct+"%"}</b><span>Direspon sesuai target</span></div></div>
+    <div class="tks-g"><div><h4>Masuk lewat</h4>${barList(cnt("sumber"))}</div><div><h4>Kategori</h4>${barList(cnt("kategori"))}</div><div><h4>Divisi terbanyak</h4>${barList(cnt("divisi"))}</div><div><h4>Pelapor terbanyak</h4>${barList(cnt("nama"))}</div></div>
+    <p class="hint" style="margin:10px 0 0">Target respon pertama: Darurat 15 menit · Tinggi 1 jam · Normal 4 jam · Rendah 1 hari. Waktu dihitung dari pesan masuk sampai status pertama kali diubah dari Baru.</p>`;
+  $("#tkSm").onchange=e=>{ TK_SM=e.target.value||TK_SM; renderTkStats(); }; }
+$("#tkStatBtn").onclick=()=>{ const b=$("#tkStatBtn"), on=b.getAttribute("aria-pressed")!=="true"; b.setAttribute("aria-pressed",on); b.classList.toggle("primary",on); $("#tkStats").hidden=!on; renderTkStats(); };
 
 /* ================= HALAMAN PUBLIK: lapor & cek ticket (tanpa login) ================= */
 const QS=new URLSearchParams(location.search), PUBMODE=QS.has("lapor")||QS.has("tiket");
