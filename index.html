@@ -321,10 +321,10 @@ label.f.has-tr{position:relative}
 
 <section id="v-mine" hidden>
   <div class="srch card">
-    <div class="srch-row"><span class="srch-ic">🔍</span><input class="in" id="sQ" type="search" placeholder="Cari pekerjaan… misalnya printer, reset password, Budi, VPN" autocomplete="off">
+    <div class="srch-row"><span class="srch-ic">🔍</span><input class="in" id="sQ" type="search" placeholder="Ketik untuk mencari pekerjaan… misalnya printer, reset password, Budi, VPN" autocomplete="off">
       <select class="in" id="sRange" title="Rentang waktu"><option value="3">3 bulan terakhir</option><option value="12">12 bulan terakhir</option><option value="0">Semua data</option><option value="m">Bulan yang dipilih</option></select>
       <button class="btn primary" id="sGo">Cari</button></div>
-    <p class="hint" id="sInfo">Cari di aktivitas, user, divisi, keterangan, kategori, lampiran, kendala, dan catatan. Tekan Enter.</p>
+    <p class="hint" id="sInfo">Ketik untuk mencari di aktivitas, user, divisi, keterangan, kategori, lampiran, kendala, dan catatan.</p>
     <div class="list" id="sList"></div>
   </div>
   <div class="tools"><label class="f">Bulan<input type="month" class="in" id="mMonth"></label></div>
@@ -478,7 +478,7 @@ async function doLogin(){
   catch(e){ $("#lgErr").textContent=e.message; $("#lgPin").select(); }
   b.disabled=false; b.textContent="Masuk";
 }
-function logout(){ saveToken(""); try{ localStorage.removeItem(CKEY); }catch(e){} location.reload(); }
+function logout(){ saveToken(""); try{ localStorage.removeItem(CKEY); localStorage.removeItem("lhit-sidx"); }catch(e){} location.reload(); }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -716,35 +716,50 @@ $("#cfYes").onclick=()=>{ $("#cfDlg").close(); save(true,false,true); };
 
 /* ---------- riwayat ---------- */
 const pill=s=>`<span class="pill ${s==="Disetujui"?"ok":s==="Perlu revisi"?"bad":s==="Draf"?"":"warn"}">${esc(s)}</span>`;
-async function loadMine(){ const mo=$("#mMonth").value; if(!CACHE) CACHE=cacheGet();
+async function loadMine(){ sidxRefresh().catch(()=>{}); const mo=$("#mMonth").value; if(!CACHE) CACHE=cacheGet();
   if(CACHE.list[mo]) renderMine(CACHE.list[mo]); else $("#mList").innerHTML='<p class="hint">Memuat…</p>';
   syncing(true); try{ const l=await run("listReports",mo,"mine"); CACHE.list[mo]=l; cacheSave(); if($("#mMonth").value===mo) renderMine(l); }catch(e){ toast("Gagal memuat riwayat: "+e.message); } finally{ syncing(false); } }
 function renderMine(l){
   setTimeout(()=>prefetchRiwayat(l),300);
   $("#mList").innerHTML=l.length?l.map(r=>`<div class="item"><div><h3>${esc(fmtLong(r.date))} ${pill(r.status)}${r.lembur?`<span class="pill ot">Lembur ${esc(r.lembur)} jam</span>`:""}</h3><p>${r.tasks} aktivitas, ${r.done} selesai${r.approvedBy?`. Disetujui ${esc(r.approvedBy)}`:""}</p></div><button class="btn sm" data-view="${r.date}">Lihat</button><button class="btn sm primary" data-open="${r.date}">Ubah</button><div class="det" data-det="${r.date}" hidden></div></div>`).join(""):'<p class="hint">Belum ada laporan.</p>'; }
-/* ---------- cari pekerjaan ---------- */
-let SQ_SEQ=0;
+/* ---------- cari pekerjaan (instan: data pencarian disimpan di perangkat, diperbarui otomatis di latar belakang) ---------- */
+const SKEY="lhit-sidx"; let SIDX=null, SIDX_P=null, SQ_T=null;
+function sidxLoad(){ if(SIDX) return SIDX; try{ const c=JSON.parse(localStorage.getItem(SKEY)||"null"); if(c&&c.token===TOKEN) SIDX=sidxPrep(c); }catch(e){} return SIDX; }
+function sidxPrep(c){ const it=[];
+  (c.a||[]).forEach(x=>it.push({date:x[0],time:x[1],desc:x[2],user:x[3],div:x[4],ket:x[5],cat:x[6],status:x[7],att:x[9],no:x[10],h:(x[2]+" "+x[3]+" "+x[4]+" "+x[5]+" "+x[6]+" "+x[7]+" "+x[8]).toLowerCase()}));
+  (c.l||[]).forEach(x=>it.push({date:x[0],time:"",desc:x[2],user:"",div:"",ket:"",cat:x[1],status:"",att:0,no:999,lap:true,h:(x[2]+" "+x[1]).toLowerCase()}));
+  it.sort((a,b)=>a.date!==b.date?(a.date<b.date?1:-1):a.no-b.no); return {raw:c,ver:c.ver,items:it}; }
+function sidxRefresh(){ if(SIDX_P) return SIDX_P; const cur=sidxLoad();
+  return SIDX_P=run("getSearchIndex",cur?cur.ver:"").then(r=>{ if(r.same) return SIDX;
+      const c={token:TOKEN,ver:r.ver,a:r.a,l:r.l}; SIDX=sidxPrep(c); try{ localStorage.setItem(SKEY,JSON.stringify(c)); }catch(e){}
+      if($("#sQ").value.trim()) doSearch(true); return SIDX; })
+    .finally(()=>{ SIDX_P=null; }); }
 function sRange(){ const v=$("#sRange").value, t=new Date(); if(v==="0") return ["",""];
   if(v==="m"){ const m=$("#mMonth").value||iso(t).slice(0,7); return [m+"-01",m+"-31"]; }
   const f=new Date(t); f.setMonth(f.getMonth()-(+v)); return [iso(f),""]; }
 function hl(t,words){ let h=esc(t); words.forEach(w=>{ const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); if(e) h=h.replace(new RegExp("("+e+")","gi"),"<mark>$1</mark>"); }); return h; }
-async function doSearch(){ const q=$("#sQ").value.trim(), seq=++SQ_SEQ;
-  if(!q){ $("#sList").innerHTML=""; $("#sInfo").textContent="Cari di aktivitas, user, divisi, keterangan, kategori, lampiran, kendala, dan catatan. Tekan Enter."; return; }
-  const [f,t]=sRange(), words=q.toLowerCase().split(/\s+/).filter(Boolean);
-  $("#sInfo").textContent="Mencari “"+q+"”…"; $("#sGo").disabled=true;
-  try{ const r=await run("searchTasks",q,f,t); if(seq!==SQ_SEQ) return;
-    $("#sInfo").innerHTML=r.total?`Ditemukan <b>${r.total}</b> hasil untuk “${esc(q)}”${r.total>r.items.length?` (ditampilkan ${r.items.length} terbaru)`:""}. <a href="#" id="sClr">Hapus pencarian</a>`:`Tidak ada pekerjaan yang cocok dengan “${esc(q)}” di rentang ini. Coba kata lain atau pilih <b>Semua data</b>. <a href="#" id="sClr">Hapus pencarian</a>`;
-    let last=""; $("#sList").innerHTML=r.items.map(x=>{ const mo=x.date.slice(0,7), g=mo!==last?`<div class="sgrp">${esc(new Date(x.date+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"}))}</div>`:""; last=mo;
-      const meta=[x.user&&"👤 "+x.user, x.div&&"🏢 "+x.div, x.cat&&"🏷 "+x.cat, x.status&&x.status!=="Selesai"&&"⏳ "+x.status, x.att&&"📎 "+x.att+" lampiran"].filter(Boolean);
-      return g+`<div class="sr"><div class="sd"><b>${esc(new Date(x.date+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}))}</b>${esc(new Date(x.date+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long"}))}${x.time?" · "+esc(x.time):""}</div>
-        <div><div class="stx">${hl(x.desc,words)}</div>${meta.length?`<div class="smeta">${hl(meta.join("  ·  "),words)}</div>`:""}${x.ket?`<div class="smeta">📝 ${hl(x.ket,words)}</div>`:""}</div>
-        <div class="sb"><button class="btn sm primary" data-sopen="${esc(x.date)}">Buka laporan</button></div></div>`; }).join("");
-    const c=$("#sClr"); if(c) c.onclick=ev=>{ ev.preventDefault(); $("#sQ").value=""; doSearch(); $("#sQ").focus(); };
-  }catch(e){ if(seq===SQ_SEQ){ $("#sInfo").textContent=/tidak dikenal: searchTasks/i.test(e.message)?"Fitur cari belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal mencari: "+e.message; } }
-  finally{ if(seq===SQ_SEQ) $("#sGo").disabled=false; } }
-$("#sGo").onclick=doSearch;
-$("#sQ").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
-$("#sQ").addEventListener("search",()=>{ if(!$("#sQ").value) doSearch(); });
+const S_HINT="Ketik untuk mencari di aktivitas, user, divisi, keterangan, kategori, lampiran, kendala, dan catatan.";
+function sRender(q,res,words){ const shown=res.slice(0,200);
+  $("#sInfo").innerHTML=res.length?`Ditemukan <b>${res.length}</b> hasil untuk “${esc(q)}”${res.length>shown.length?` (ditampilkan ${shown.length} terbaru)`:""}. <a href="#" id="sClr">Hapus pencarian</a>`:`Tidak ada pekerjaan yang cocok dengan “${esc(q)}” di rentang ini. Coba kata lain atau pilih <b>Semua data</b>. <a href="#" id="sClr">Hapus pencarian</a>`;
+  let last=""; $("#sList").innerHTML=shown.map(x=>{ const mo=x.date.slice(0,7), d=new Date(x.date+"T00:00:00"), g=mo!==last?`<div class="sgrp">${esc(d.toLocaleDateString("id-ID",{month:"long",year:"numeric"}))}</div>`:""; last=mo;
+    const meta=[x.user&&"👤 "+x.user, x.div&&"🏢 "+x.div, x.cat&&"🏷 "+x.cat, x.status&&x.status!=="Selesai"&&"⏳ "+x.status, x.att&&"📎 "+x.att+" lampiran"].filter(Boolean);
+    return g+`<div class="sr"><div class="sd"><b>${esc(d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}))}</b>${esc(d.toLocaleDateString("id-ID",{weekday:"long"}))}${x.time?" · "+esc(x.time):""}</div>
+      <div><div class="stx">${hl(x.desc,words)}</div>${meta.length?`<div class="smeta">${hl(meta.join("  ·  "),words)}</div>`:""}${x.ket?`<div class="smeta">📝 ${hl(x.ket,words)}</div>`:""}</div>
+      <div class="sb"><button class="btn sm primary" data-sopen="${esc(x.date)}">Buka laporan</button></div></div>`; }).join("");
+  const c=$("#sClr"); if(c) c.onclick=ev=>{ ev.preventDefault(); $("#sQ").value=""; doSearch(); $("#sQ").focus(); }; }
+async function doSearch(quiet){ const q=$("#sQ").value.trim();
+  if(!q){ $("#sList").innerHTML=""; $("#sInfo").textContent=S_HINT; return; }
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean), [f,t]=sRange();
+  let ix=sidxLoad();
+  if(!ix){ $("#sInfo").textContent="Menyiapkan data pencarian (hanya sekali)…";
+    try{ ix=await sidxRefresh(); }catch(e){ $("#sInfo").textContent=/tidak dikenal: getSearchIndex/i.test(e.message)?"Fitur cari belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal memuat data pencarian: "+e.message; return; }
+    if(q!==$("#sQ").value.trim()) return; }
+  const res=ix.items.filter(x=>(!f||x.date>=f)&&(!t||x.date<=t)&&words.every(w=>x.h.indexOf(w)>=0));
+  sRender(q,res,words); }
+$("#sGo").onclick=()=>doSearch();
+$("#sQ").addEventListener("input",()=>{ clearTimeout(SQ_T); SQ_T=setTimeout(()=>doSearch(),120); });
+$("#sQ").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); clearTimeout(SQ_T); doSearch(); } });
+$("#sQ").addEventListener("focus",()=>{ sidxRefresh().catch(()=>{}); },{once:false});
 $("#sRange").onchange=()=>{ if($("#sQ").value.trim()) doSearch(); };
 $("#sList").onclick=e=>{ const b=e.target.closest("[data-sopen]"); if(b){ show("write"); loadDate(b.dataset.sopen); } };
 $("#mMonth").onchange=loadMine;
