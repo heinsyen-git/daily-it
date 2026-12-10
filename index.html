@@ -2,6 +2,9 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<!-- KEAMANAN: batasi sumber skrip/koneksi (mencegah data dikirim ke situs lain bila ada celah) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; frame-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Laporan Harian IT</title>
 <meta name="theme-color" content="#0B6E78">
@@ -474,7 +477,7 @@ function showLogin(msg){ saveToken(""); $("#loading").hidden=true; $("#login").h
 async function doLogin(){
   const pin=$("#lgPin").value.trim(); $("#lgErr").textContent=""; if(!pin){ $("#lgErr").textContent="Masukkan PIN"; return; }
   const b=$("#lgBtn"); b.disabled=true; b.textContent="Memeriksa…";
-  try{ const r=await call("login",[pin]); saveToken(r.token); $("#login").hidden=true; $("#loading").hidden=false; boot(); }
+  try{ const r=await call("login",[pin]); saveToken(r.token); $("#login").hidden=true; $("#loading").hidden=false; boot(); if(r.weak) setTimeout(()=>toast("⚠ PIN Anda mudah ditebak. Ganti ke PIN minimal 6 angka yang tidak berurutan di ⚙ Pengaturan > Keamanan."),2500); }
   catch(e){ $("#lgErr").textContent=e.message; $("#lgPin").select(); }
   b.disabled=false; b.textContent="Masuk";
 }
@@ -913,7 +916,7 @@ async function openAttachment(a){
   const d=$("#attDlg"); $("#attName").textContent=a.name; $("#attBody").innerHTML='<p class="hint">Memuat lampiran…</p>'; d.showModal();
   try{ const r=await run("viewAttachment",a.id), url=`data:${r.mime};base64,${r.data}`;
     if(/^image\//.test(r.mime)) $("#attBody").innerHTML=`<img src="${url}" alt="${esc(r.name)}">`;
-    else{ const blob=await (await fetch(url)).blob(), bu=URL.createObjectURL(blob);
+    else{ const raw=await (await fetch(url)).blob(), blob=r.mime==="application/pdf"?raw:new Blob([raw],{type:"application/octet-stream"}), bu=URL.createObjectURL(blob);   // file selain PDF hanya diunduh, tidak dijalankan di aplikasi
       $("#attBody").innerHTML=(r.mime==="application/pdf"?`<iframe src="${bu}" title="${esc(r.name)}"></iframe>`:`<p class="hint">Pratinjau tidak tersedia untuk jenis file ini.</p>`)+`<a class="btn primary" href="${bu}" download="${esc(r.name)}" style="margin-top:10px;display:inline-block;text-decoration:none">Unduh ${esc(r.name)}</a>`; }
   }catch(e){ $("#attBody").innerHTML=`<p class="hint" style="color:var(--bad)">Gagal memuat: ${esc(e.message)}</p>`; }
 }
@@ -941,7 +944,7 @@ $("#secSave").onclick=async()=>{ const m=parseInt($("#secMax").value,10), l=pars
 
 /* ---------- ganti PIN ---------- */
 $("#pinSave").onclick=async()=>{ const o=$("#pinOld").value.trim(), n=$("#pinNew").value.trim(), n2=$("#pinNew2").value.trim();
-  if(n.length<4){ toast("PIN baru minimal 4 karakter"); return; } if(n!==n2){ toast("Ulangi PIN baru tidak sama"); return; }
+  if(n.length<6){ toast("PIN baru minimal 6 karakter"); return; } if(n!==n2){ toast("Ulangi PIN baru tidak sama"); return; }
   const b=$("#pinSave"); b.disabled=true;
   try{ const r=await run("changePin",o,n); saveToken(r.token); ["pinOld","pinNew","pinNew2"].forEach(id=>$("#"+id).value=""); toast("PIN berhasil diganti"); INIT.pinDefault=false; }
   catch(e){ toast(e.message); } b.disabled=false; };
