@@ -9,7 +9,9 @@
 <title>Laporan Harian IT</title>
 <meta name="theme-color" content="#0B6E78">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Laporan IT">
+<meta name="apple-mobile-web-app-title" content="Daily IT">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230B6E78'/><text x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'>IT</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -257,6 +259,11 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .tk h3{font-size:15.5px;margin:0}.tk p{margin:2px 0 0;font-size:13px;color:var(--muted)}.tk .tk-r{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}.tk .tk-r .pill{margin:0 0 4px}
 .pill.urg{background:var(--bad);color:#fff}.pill.hi{background:var(--bad-soft);color:var(--bad)}
 .tkdlg{max-width:720px}
+.fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:28px;padding:14px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+@media(min-width:721px){.fab{display:none}}
+.wa-paste{width:100%;padding:12px;font-size:15px}.ppl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ppl button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
+@media(max-width:640px){dialog.tkdlg{max-width:100vw;width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}.tkdlg .set-body{max-height:calc(100dvh - 70px)}
+  .tkdlg .prio button,.pub-form .prio button{padding:9px 13px}.tkdlg .in{font-size:16px}}
 .tk .src{font-size:12px;margin-right:2px}.tk .late{color:var(--bad);font-weight:600}
 .tk-stats h3{font-size:15px;margin:0}.tks-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.tks-head input{width:auto}
 .tks-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}.tks-k div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.tks-k b{display:block;font-size:22px}.tks-k span{font-size:12px;color:var(--muted)}
@@ -475,6 +482,7 @@ label.f.has-tr{position:relative}
 </section>
 </main>
 
+<button class="fab" id="fab" hidden aria-label="Catat ticket baru">＋ Ticket</button>
 <div class="actions" id="actions"><div class="actions-in">
   <div class="stwrap"><span class="st" id="st">Memuat…</span><div class="svbar" id="svBar" hidden><span class="svtrack"><i id="svFill"></i></span><b id="svPct">0%</b></div></div>
   <button class="btn" id="saveBtn">Simpan draf</button>
@@ -552,7 +560,7 @@ const call=(fn,a,keep)=>fetch(API_URL,{method:"POST",credentials:"omit",redirect
   .catch(e=>{ throw new Error(/Failed to fetch|NetworkError/.test(e.message)?"Tidak bisa terhubung ke server. Periksa internet atau pengaturan deployment (Siapa saja).":e.message); });
 const run=(fn,...a)=>call(fn,a).catch(e=>{ if(/^LOGIN:/.test(e.message)){ showLogin(e.message.replace(/^LOGIN:\s*/,"")); } throw e; });
 function saveToken(t){ TOKEN=t||""; try{ t?localStorage.setItem("lhit-token",t):localStorage.removeItem("lhit-token"); }catch(e){} }
-function showLogin(msg){ saveToken(""); $("#loading").hidden=true; $("#login").hidden=false; $("#lgErr").textContent=msg||""; $("#lgPin").value=""; setTimeout(()=>$("#lgPin").focus(),60); }
+function showLogin(msg){ saveToken(""); try{ $("#fab").hidden=true; }catch(_){} $("#loading").hidden=true; $("#login").hidden=false; $("#lgErr").textContent=msg||""; $("#lgPin").value=""; setTimeout(()=>$("#lgPin").focus(),60); }
 async function doLogin(){
   const pin=$("#lgPin").value.trim(); $("#lgErr").textContent=""; if(!pin){ $("#lgErr").textContent="Masukkan PIN"; return; }
   const b=$("#lgBtn"); b.disabled=true; b.textContent="Memeriksa…";
@@ -588,14 +596,14 @@ function applyInit(init){
   INIT=init; $("#who").textContent=INIT.name||"";
   if(INIT.security){ $("#secMax").value=INIT.security.maxFail; $("#secLock").value=INIT.security.lockMin; }
   INIT.today=iso(new Date());   // tanggal hari ini mengikuti jam HP/laptop
-  document.querySelector('.tab[data-v=review]').hidden=!INIT.isApprover; if(INIT.tk) tkBadge(INIT.tk.baru);
+  document.querySelector('.tab[data-v=review]').hidden=!INIT.isApprover; if(INIT.tk) tkBadge(INIT.tk.baru); $("#fab").hidden=false;
   $("#dSheet").href=INIT.sheetUrl; $("#pName").value=INIT.name; $("#pTo").value=INIT.settings.to; $("#pCc").value=INIT.settings.cc;
 }
 async function boot(){
   if(!TOKEN){ showLogin(); return; }
   CACHE=cacheGet(); const today=iso(new Date()), mo=today.slice(0,7);
   const fromCache=!!(CACHE.init&&CACHE.rep[today]);
-  if(fromCache){ applyInit(CACHE.init); setupDates(); applyReport(today,CACHE.rep[today]); STALE=true; $("#loading").hidden=true; }
+  if(fromCache){ applyInit(CACHE.init); setupDates(); applyReport(today,CACHE.rep[today]); STALE=true; $("#loading").hidden=true; handleIntent(); }
   syncing(true);
   let B; try{ B=await run("getBundle",today,mo,SID,DEV); }
   catch(e){ syncing(false); if(/Fungsi tidak dikenal/.test(e.message)) return bootOld(); if(!/^LOGIN:/.test(e.message)){ if(fromCache) toast("Gagal memperbarui data: "+e.message); else $("#loading").textContent="Gagal memuat: "+(e.message||e); } return; }
@@ -606,7 +614,7 @@ async function boot(){
   if(B.lock&&B.lock.ok===false) setReadOnly(true,`<b>Hanya baca.</b> Laporan ini sedang diedit di <b>${esc(B.lock.dev)}</b> sejak ${esc(B.lock.since)}. Supaya data tidak tertimpa, perubahan di jendela ini dikunci.`);
   else { LOCKED_DATE=today; setReadOnly(false); }
   freshReport(today,B.report);
-  $("#loading").hidden=true; heartbeat();
+  $("#loading").hidden=true; heartbeat(); handleIntent();
   if(curV==="mine") loadMine(); if(curV==="dar") loadDar();
 }
 async function bootOld(){   // cadangan jika Code.gs belum diperbarui
@@ -1093,14 +1101,15 @@ function parseWa(txt){ const out={msgs:[],who:"",at:null}; String(txt||"").split
     else if(l.trim()) out.msgs.push(l.trim()); }); return out; }
 function tkPeople(){ const m=new Map(); (TKS||[]).slice().reverse().forEach(t=>{ if(t.nama) m.set(t.nama.toUpperCase(),{nama:t.nama,divisi:t.divisi,telp:t.telp,email:t.email}); });
   ((R&&R.tasks)||[]).concat(PREV?PREV.tasks:[]).forEach(t=>{ if(t.user&&!m.has(t.user.toUpperCase())) m.set(t.user.toUpperCase(),{nama:t.user,divisi:t.div||"",telp:"",email:""}); }); return m; }
-function openWaForm(){ TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"];
+async function openWaForm(prefill){ if(!TKS){ if(!CACHE) CACHE=cacheGet(); if(CACHE.tks) TKS=CACHE.tks; else { try{ await loadTickets(); }catch(_){} } } TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"];
   $("#tkNo").textContent="Ticket baru dari luar form"; $("#tkTitle").textContent="Catat permintaan user";
   $("#tkBody").innerHTML=`<form id="waF" class="pub-form" novalidate>
-    <label class="f">Tempel chat WhatsApp di sini (opsional)<textarea class="in" id="waChat" rows="4" placeholder="Salin pesan dari WhatsApp lalu tempel. Nama, jam masuk, dan isi akan terisi otomatis."></textarea></label>
-    <p class="wa-tip">Tip: di WhatsApp Web/Desktop, blok pesan lalu Ctrl+C. Jam dan nama pengirim ikut terbaca.</p>
+    <button type="button" class="btn primary wa-paste" id="waPaste">📋 Tempel chat dari WhatsApp</button>
+    <label class="f">Atau tempel / ketik chat di sini<textarea class="in" id="waChat" rows="3" placeholder="Salin pesan dari WhatsApp lalu tempel. Nama, jam masuk, dan isi akan terisi otomatis."></textarea></label>
+    <p class="wa-tip">Di HP: tekan lama pesan WhatsApp → Salin → kembali ke sini → tombol Tempel. Pilih beberapa pesan sekaligus agar jam & nama ikut terbaca.</p>
     <div class="row c2"><label class="f">Masuk lewat<select class="in" id="waSrc">${["WhatsApp","Telepon","Datang langsung","Email"].map(x=>`<option>${x}</option>`).join("")}</select></label>
       <label class="f">Waktu permintaan masuk<input class="in" type="datetime-local" id="waAt" value="${toLocalDT(new Date())}"></label></div>
-    <div class="row c2"><label class="f">Nama pelapor *<input class="in" id="waNama" list="dlTkP" autocomplete="off"></label><label class="f">Divisi<select class="in" id="waDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="waDiv" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
+    <div class="row c2"><label class="f">Nama pelapor *<input class="in" id="waNama" list="dlTkP" autocomplete="off"><span class="ppl" id="waPpl"></span></label><label class="f">Divisi<select class="in" id="waDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="waDiv" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
     <datalist id="dlTkP">${[...ppl.values()].map(p=>`<option value="${esc(p.nama)}">${esc(p.divisi||"")}</option>`).join("")}</datalist>
     <div class="row c2"><label class="f">No. WA<input class="in" id="waTelp" type="tel"></label><label class="f">Email (opsional)<input class="in" id="waEmail" type="email"></label></div>
     <div class="row c2"><label class="f">Kategori<select class="in" id="waKat">${cats.map(c=>`<option>${c}</option>`).join("")}</select></label><div class="f"><span>Urgensi</span><div class="prio" id="waPrio">${["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("")}</div></div></div>
@@ -1116,12 +1125,18 @@ function openWaForm(){ TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Lapt
   $("#waPrio").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; prio=b.dataset.p; $("#waPrio").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
   const fillPerson=()=>{ const p=ppl.get($("#waNama").value.trim().toUpperCase()); if(!p) return; if(!$("#waDiv").value) $("#waDivSel")._set(p.divisi||""); if(!$("#waTelp").value) $("#waTelp").value=p.telp||""; if(!$("#waEmail").value){ $("#waEmail").value=p.email||""; $("#waEmail").dispatchEvent(new Event("input")); } };
   $("#waNama").addEventListener("change",fillPerson);
+  const recent=[]; (TKS||[]).forEach(t=>{ if(t.nama&&recent.indexOf(t.nama)<0&&recent.length<6) recent.push(t.nama); });
+  $("#waPpl").innerHTML=recent.map(n=>`<button type="button" data-ppl="${esc(n)}">${esc(n)}</button>`).join("");
+  $("#waPpl").onclick=e=>{ const b=e.target.closest("[data-ppl]"); if(!b) return; e.preventDefault(); $("#waNama").value=b.dataset.ppl; ["#waTelp","#waEmail"].forEach(x=>$(x).value=""); $("#waDivSel")._set(""); fillPerson(); };
+  $("#waPaste").onclick=async()=>{ try{ const t=await navigator.clipboard.readText(); if(!t){ toast("Clipboard kosong. Salin pesan WhatsApp dulu."); return; } $("#waChat").value=t; $("#waChat").dispatchEvent(new Event("input")); toast("Chat ditempel"); }
+    catch(_){ toast("Browser tidak mengizinkan tempel otomatis. Tekan lama kotak chat lalu pilih Tempel."); $("#waChat").focus(); } };
   $("#waEmail").addEventListener("input",()=>{ const has=/@/.test($("#waEmail").value); $("#waMailL").hidden=!has; $("#waMail").checked=has; });
   $("#waChat").addEventListener("input",()=>{ const w=parseWa($("#waChat").value);
     if(w.at) $("#waAt").value=toLocalDT(w.at); if(w.who&&!$("#waNama").value){ $("#waNama").value=w.who; fillPerson(); } if(w.phone&&!$("#waTelp").value) $("#waTelp").value=w.phone;
     const body=w.msgs.filter(Boolean); $("#waDesk").value=body.join("\n"); if(!$("#waJudul").dataset.typed) $("#waJudul").value=(body[0]||"").slice(0,150);
     $("#waKat").value=(c=>c)(({Hardware:"Komputer / Laptop",Jaringan:"Internet / WiFi",Software:"Aplikasi / Software",Keamanan:"Akun & Password"})[guessCat(body.join(" "))]||(/printer|scan/i.test(body.join(" "))?"Printer / Scanner":/email|outlook/i.test(body.join(" "))?"Email":/password|akun|login/i.test(body.join(" "))?"Akun & Password":$("#waKat").value)); });
   $("#waJudul").addEventListener("input",e=>e.target.dataset.typed=e.target.value?"1":"");
+  if(prefill){ $("#waChat").value=prefill; $("#waChat").dispatchEvent(new Event("input")); }
   $("#waCancel").onclick=()=>$("#tkDlg").close();
   $("#waF").onsubmit=async e=>{ e.preventDefault(); const v=id=>$(id).value.trim(); $("#waErr").textContent="";
     const t={sumber:$("#waSrc").value,diterima:$("#waAt").value.replace("T"," "),nama:v("#waNama"),divisi:v("#waDiv"),telp:v("#waTelp"),email:v("#waEmail"),kategori:$("#waKat").value,prioritas:prio,judul:v("#waJudul")||v("#waDesk").split("\n")[0],deskripsi:v("#waDesk"),st:$("#waSt").value,note:v("#waNote"),notify:$("#waMail").checked};
@@ -1132,7 +1147,15 @@ function openWaForm(){ TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Lapt
       toast(`✓ ${r.ticket.no} tercatat`+(r.activity?" & masuk aktivitas hari ini":""));
       if(r.activity){ if(CACHE){ delete CACHE.rep[r.today]; cacheSave(); } try{ const g=await getRep(r.today); if(R&&R.date===r.today&&!dirty) applyReport(r.today,g); }catch(_){} } }
     catch(ex){ $("#waErr").textContent=/tidak dikenal: createTicketIt/i.test(ex.message)?"Fitur ini belum aktif di server. Perbarui Code.gs (Versi baru).":ex.message; b.disabled=false; b.textContent="Simpan ticket"; } }; }
-$("#tkWa").onclick=()=>{ if(!TKS) loadTickets(); openWaForm(); };
+$("#tkWa").onclick=()=>openWaForm();
+$("#fab").onclick=()=>{ if(curV!=="ticket") show("ticket"); openWaForm(); };
+/* buka langsung dari pintasan HP (?catat / ?ticket) atau dari menu Bagikan (share) aplikasi lain */
+let INTENT_DONE=false;
+function handleIntent(){ if(INTENT_DONE||PUBMODE) return; const q=new URLSearchParams(location.search), shared=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n");
+  if(!q.has("catat")&&!q.has("ticket")&&!shared) return; INTENT_DONE=true;
+  try{ history.replaceState(null,"",location.pathname); }catch(_){}
+  show("ticket"); if(q.has("catat")||shared) openWaForm(shared||""); }
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* ---------- statistik ticket per bulan ---------- */
 let TK_SM=null;

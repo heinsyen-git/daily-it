@@ -1,0 +1,64 @@
+{
+ "name": "Daily IT & Helpdesk",
+ "short_name": "Daily IT",
+ "description": "Laporan harian IT dan helpdesk ticket",
+ "lang": "id",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#EEF1F4",
+ "theme_color": "#0B6E78",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Catat ticket dari WA",
+   "short_name": "Catat WA",
+   "url": "./?catat",
+   "icons": [
+    {
+     "src": "sc-wa.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Daftar ticket",
+   "short_name": "Ticket",
+   "url": "./?ticket",
+   "icons": [
+    {
+     "src": "sc-list.png",
+     "sizes": "96x96",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "share_target": {
+  "action": "./",
+  "method": "GET",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url"
+  }
+ }
+}
