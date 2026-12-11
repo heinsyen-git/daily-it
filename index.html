@@ -259,6 +259,15 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .tk h3{font-size:15.5px;margin:0}.tk p{margin:2px 0 0;font-size:13px;color:var(--muted)}.tk .tk-r{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}.tk .tk-r .pill{margin:0 0 4px}
 .pill.urg{background:var(--bad);color:#fff}.pill.hi{background:var(--bad-soft);color:var(--bad)}
 .tkdlg{max-width:720px}
+.ac-wrap{position:relative}.ac-wrap>label{display:block}.ac{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:4px;overflow:hidden}
+.ac button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font:inherit;font-size:14.5px;cursor:pointer;color:var(--ink)}.ac button span{display:block;font-size:12px;color:var(--muted)}
+.ac button:hover,.ac button.on{background:var(--soft)}.emp-chip{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px}
+.emp-chip small{color:var(--muted)}.emp-chip a{font-size:13px;color:var(--accent);cursor:pointer;white-space:nowrap}
+dialog.setdlg.em-dlg{max-width:min(980px,calc(100vw - 24px));width:980px}.em-list{display:grid;gap:4px;max-height:52dvh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px}
+.em-r{display:grid;grid-template-columns:1.4fr 1fr 1.5fr 1fr auto auto;gap:6px;align-items:center}.em-r .in{padding:7px 9px;font-size:13.5px}.em-r small{grid-column:1/-1;color:var(--muted);font-size:11.5px;margin:-2px 0 4px 2px}
+.em-r.ch .in{border-color:var(--accent)}.em-r.off .in{opacity:.55}.em-r button{border:0;background:none;cursor:pointer;color:var(--bad);font-size:16px}.em-h{font-size:12px;color:var(--muted);font-weight:600}
+.em-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+@media(max-width:640px){.em-r{grid-template-columns:1fr 1fr}.em-h{display:none}}
 .as-f{width:auto;max-width:190px}.as-row2{margin-top:8px;align-items:center}.as-row2 .as-grow{flex:1}.tk-row #asQ{flex:1;min-width:200px}.as-row2 .btn{padding:7px 11px;font-size:13.5px}
 .as{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .as:hover{border-color:var(--accent)}.as input[type=checkbox]{width:18px;height:18px;margin-top:3px}.as .ab{cursor:pointer;min-width:0}.as h3{font-size:15px;margin:0}.as h3 code{font-family:inherit;color:var(--accent);margin-right:6px}
@@ -318,8 +327,8 @@ label.f.has-tr{position:relative}
     <div class="seg" id="pubSeg" role="tablist"><button class="on" data-pv="form">Lapor masalah</button><button data-pv="cek">Cek status ticket</button></div>
     <form class="card pub-form" id="pubForm" novalidate>
       <p class="hint" style="margin-top:0">Isi form ini bila ada kendala komputer, printer, internet, email, aplikasi, atau akun. Tim IT akan menindaklanjuti dan Anda mendapat kabar lewat email.</p>
-      <div class="row c2"><label class="f">Nama lengkap *<input class="in" id="pfNama" maxlength="80" autocomplete="name" required></label><label class="f">Divisi *<select class="in" id="pfDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="pfDiv" maxlength="80" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
-      <div class="row c2"><label class="f">Email kantor *<input class="in" id="pfEmail" type="email" maxlength="120" autocomplete="email" required></label><label class="f">No. HP / WA (opsional)<input class="in" id="pfTelp" type="tel" maxlength="30" autocomplete="tel"></label></div>
+      <div class="row c2"><div class="f ac-wrap"><label for="pfNama">Nama lengkap *</label><input class="in" id="pfNama" maxlength="80" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-controls="pfAc" aria-expanded="false" placeholder="Ketik nama Anda…"><div class="ac" id="pfAc" role="listbox" hidden></div></div><label class="f">Divisi *<select class="in" id="pfDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="pfDiv" maxlength="80" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
+      <div class="row c2"><div class="f"><label for="pfEmail">Email kantor *</label><div class="emp-chip" id="pfEmChip" hidden></div><input class="in" id="pfEmail" type="email" maxlength="120" autocomplete="email" required></div><div class="f"><label for="pfTelp">No. HP / WA (opsional)</label><div class="emp-chip" id="pfWaChip" hidden></div><input class="in" id="pfTelp" type="tel" maxlength="30" autocomplete="tel"></div></div>
       <div class="row c2"><label class="f">Kategori masalah<select class="in" id="pfKat"></select></label>
         <div class="f"><span>Tingkat urgensi</span><div class="prio" id="pfPrio"></div></div></div>
       <label class="f">Judul singkat *<input class="in" id="pfJudul" maxlength="150" placeholder="Contoh: Printer lantai 2 tidak bisa mencetak" required></label>
@@ -538,6 +547,11 @@ label.f.has-tr{position:relative}
       <button class="btn primary" id="pinSave" style="margin-top:10px">Simpan PIN baru</button>
       <p class="hint" style="margin:10px 0 0">Lupa PIN? Buka Google Sheets, sheet <b>Pengaturan</b>, baris <b>PIN Login</b>.</p>
     </section>
+    <section class="set-sec" id="emSec">
+      <h4>Data karyawan</h4>
+      <p class="hint" id="emStat">Dipakai untuk isi otomatis nama → divisi → email di form ticket dan aset.</p>
+      <button class="btn" id="emOpen">👥 Kelola data karyawan</button>
+    </section>
     <section class="set-sec" id="bkSec">
       <h4>Backup &amp; export data</h4>
       <p class="hint" id="bkStat">Memuat status backup…</p>
@@ -587,6 +601,17 @@ label.f.has-tr{position:relative}
     <label class="bk-auto"><input type="checkbox" id="lbBorder"> Tampilkan garis tepi label (untuk uji cetak di kertas biasa)</label>
     <p class="hint">Saat mencetak: ukuran kertas A4, skala 100% / "Actual size", margin "None". Uji dulu di kertas biasa lalu tumpuk dengan lembar stiker.</p>
     <button class="btn primary" id="lbGo" style="width:100%">🖨 Cetak</button>
+  </div>
+</dialog>
+<dialog id="emDlg" class="setdlg tkdlg em-dlg" aria-labelledby="emTitle">
+  <div class="set-head"><div><span class="hint" id="emSub"></span><h3 id="emTitle">Data karyawan</h3></div><button class="x" id="emClose" aria-label="Tutup">×</button></div>
+  <div class="set-body">
+    <div class="tk-row"><input class="in" id="emQ" type="search" placeholder="Cari nama / divisi / email…" style="flex:1;min-width:180px"><select class="in" id="emDivF" style="width:auto"><option value="">Semua divisi</option></select>
+      <button class="btn" id="emAdd">＋ Tambah</button><label class="btn">⬆ Import Excel<input type="file" hidden accept=".xlsx,.xls,.csv" id="emImp"></label><button class="btn" id="emExp">⬇ Excel</button></div>
+    <p class="hint" style="margin:8px 0">Isi kolom Email dan WA, lalu klik Simpan. Import menerima file daftar karyawan (bentuk per departemen seperti LIST NAMA KARYAWAN) maupun tabel biasa dengan kolom NIK, Nama, Divisi, Jabatan, Email, No. WA.</p>
+    <div class="em-list" id="emList"></div>
+    <datalist id="dlEmDiv"></datalist>
+    <div class="em-foot"><span class="hint" id="emDirty"></span><button class="btn primary" id="emSave" disabled>Simpan perubahan</button></div>
   </div>
 </dialog>
 <dialog id="attDlg" class="attdlg"><div class="set-head"><h3 id="attName" style="font-size:16px;overflow-wrap:anywhere">Lampiran</h3><button class="x" id="attClose" aria-label="Tutup">×</button></div><div id="attBody" class="att-body"></div></dialog>
@@ -1068,7 +1093,7 @@ $("#attClose").onclick=()=>$("#attDlg").close();
 $("#attDlg").addEventListener("click",e=>{ if(e.target.id==="attDlg") $("#attDlg").close(); });
 
 /* ---------- pengaturan ---------- */
-$("#setBtn").onclick=()=>{ const d=$("#setDlg"); bkLoad(); if(INIT&&INIT.security){ $("#secMax").value=INIT.security.maxFail; $("#secLock").value=INIT.security.lockMin; } d.showModal(); };
+$("#setBtn").onclick=()=>{ const d=$("#setDlg"); bkLoad(); emStat(); if(INIT&&INIT.security){ $("#secMax").value=INIT.security.maxFail; $("#secLock").value=INIT.security.lockMin; } d.showModal(); };
 /* ================= HELPDESK TICKET (IT) ================= */
 const TK_ST=["Baru","Diproses","Menunggu user","Selesai","Ditolak"];
 let TKS=null, TKF="aktif", TK_CUR=null;
@@ -1149,9 +1174,10 @@ function parseWa(txt){ const out={msgs:[],who:"",at:null}; String(txt||"").split
     else if((m=l.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2})[.:](\d{2})\s*-\s*([^:]{1,60}):\s?(.*)$/))) d={dd:m[1],mm:m[2],yy:m[3],h:m[4],mi:m[5],who:m[6],txt:m[7]};
     if(d){ const y=d.yy.length===2?"20"+d.yy:d.yy; if(!out.at){ const dt=new Date(+y,+d.mm-1,+d.dd,+d.h,+d.mi); if(!isNaN(dt)) out.at=dt; } if(!out.who&&!out.phone){ if(/^\+?[\d\s-]{8,}$/.test(d.who.trim())) out.phone=d.who.trim(); else out.who=d.who.trim(); } out.msgs.push(d.txt); }
     else if(l.trim()) out.msgs.push(l.trim()); }); return out; }
-function tkPeople(){ const m=new Map(); (TKS||[]).slice().reverse().forEach(t=>{ if(t.nama) m.set(t.nama.toUpperCase(),{nama:t.nama,divisi:t.divisi,telp:t.telp,email:t.email}); });
-  ((R&&R.tasks)||[]).concat(PREV?PREV.tasks:[]).forEach(t=>{ if(t.user&&!m.has(t.user.toUpperCase())) m.set(t.user.toUpperCase(),{nama:t.user,divisi:t.div||"",telp:"",email:""}); }); return m; }
-async function openWaForm(prefill){ if(!TKS){ if(!CACHE) CACHE=cacheGet(); if(CACHE.tks) TKS=CACHE.tks; else { try{ await loadTickets(); }catch(_){} } } TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"];
+function tkPeople(){ const m=new Map(); const E=EMPS||[]; (TKS||[]).slice().reverse().forEach(t=>{ if(t.nama) m.set(t.nama.toUpperCase(),{nama:t.nama,divisi:t.divisi,telp:t.telp,email:t.email}); });
+  ((R&&R.tasks)||[]).concat(PREV?PREV.tasks:[]).forEach(t=>{ if(t.user&&!m.has(t.user.toUpperCase())) m.set(t.user.toUpperCase(),{nama:t.user,divisi:t.div||"",telp:"",email:""}); });
+  E.filter(e=>e.aktif!==false).forEach(e=>{ const k=e.nama.toUpperCase(), o=m.get(k)||{}; m.set(k,{nama:e.nama,divisi:e.divisi||o.divisi||"",telp:e.wa||o.telp||"",email:e.email||o.email||""}); }); return m; }
+async function openWaForm(prefill){ await empEnsure(); if(!TKS){ if(!CACHE) CACHE=cacheGet(); if(CACHE.tks) TKS=CACHE.tks; else { try{ await loadTickets(); }catch(_){} } } TK_CUR=null; const ppl=tkPeople(), cats=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"];
   $("#tkNo").textContent="Ticket baru dari luar form"; $("#tkTitle").textContent="Catat permintaan user";
   $("#tkBody").innerHTML=`<form id="waF" class="pub-form" novalidate>
     <button type="button" class="btn primary wa-paste" id="waPaste">📋 Tempel chat dari WhatsApp</button>
@@ -1265,7 +1291,7 @@ $("#asAdd").onclick=()=>openAsset(null);
 async function asOpenCode(k){ k=String(k||"").trim().toUpperCase(); try{ if(!ASSETS) await loadAssets(); }catch(_){ return; }
   const a=ASSETS.find(x=>x.kode.toUpperCase()===k); if(a) openAsset(a); else if(confirm(`Kode ${k} belum ada di inventaris. Tambahkan sebagai aset baru?`)) openAsset(null,k); }
 function asField(id,label,val,type,extra){ return `<label class="f">${label}<input class="in" id="${id}" ${type?`type="${type}"`:""} value="${esc(val||"")}" ${extra||""}></label>`; }
-async function openAsset(a,newCode){ AS_CUR=a; const isNew=!a; a=a||{kode:newCode||"",kondisi:"Baik",status:"Dipakai",foto:[],riwayat:[]};
+async function openAsset(a,newCode){ await empEnsure(); AS_CUR=a; const isNew=!a; a=a||{kode:newCode||"",kondisi:"Baik",status:"Dipakai",foto:[],riwayat:[]};
   $("#asNo").textContent=isNew?"Aset baru":(a.kategori||"")+(a.dibuat?" · dicatat "+a.dibuat:""); $("#asTitle").textContent=isNew?"Tambah aset":a.nama;
   const ppl=tkPeople(), rel=(TKS||[]).filter(t=>a.kode&&[t.judul,t.deskripsi,t.catatan].join(" ").toUpperCase().indexOf(a.kode.toUpperCase())>=0);
   $("#asBody").innerHTML=`${isNew?"":`<div class="as-qr"><span id="asQrBox"></span><div><b>${esc(a.kode)}</b><span class="hint">Label QR membuka halaman aset ini di aplikasi (khusus tim IT).</span><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="asLbl">🏷 Cetak label ini</button><button class="btn sm" id="asCek">✅ Tandai sudah dicek</button></div></div></div>`}
@@ -1413,17 +1439,36 @@ $("#asImport").onchange=async e=>{ const f=e.target.files[0]; e.target.value="";
 
 /* ================= HALAMAN PUBLIK: lapor & cek ticket (tanpa login) ================= */
 const QS=new URLSearchParams(location.search), PUBMODE=QS.has("lapor")||QS.has("tiket");
-let PF_PH=[], PF_T0=Date.now(), PF_PRIO="Normal";
+let PF_PH=[], PF_T0=Date.now(), PF_PRIO="Normal", PF_EMP=null, PUB_EMP_ON=true, PF_AC=[], PF_ACI=-1, PF_ACT=null, PF_ACSEQ=0;
+/* isi otomatis dari data karyawan: ketik nama → pilih → divisi & email terisi (email disamarkan, diisi lengkap oleh server) */
+function pfSetEmp(e){ PF_EMP=e; $("#pfNama").value=e.nama; if(e.divisi) $("#pfDivSel")._set(e.divisi);
+  const chip=(id,inp,val,label)=>{ if(val){ $(id).hidden=false; $(id).innerHTML=`<span>${esc(val)} <small>· ${label}</small></span><a data-ganti="${inp}">Ganti</a>`; $(inp).hidden=true; $(inp).value=""; } else { $(id).hidden=true; $(inp).hidden=false; } };
+  chip("#pfEmChip","#pfEmail",e.email,"dari data karyawan"); chip("#pfWaChip","#pfTelp",e.wa,"dari data karyawan"); }
+function pfClearEmp(){ if(!PF_EMP) return; PF_EMP=null; ["#pfEmChip","#pfWaChip"].forEach(x=>$(x).hidden=true); ["#pfEmail","#pfTelp"].forEach(x=>$(x).hidden=false); }
+function pfAcClose(){ $("#pfAc").hidden=true; $("#pfNama").setAttribute("aria-expanded","false"); PF_ACI=-1; }
+function pfAcRender(){ const a=$("#pfAc"); if(!PF_AC.length){ pfAcClose(); return; }
+  a.innerHTML=PF_AC.map((e,i)=>`<button type="button" role="option" class="${i===PF_ACI?"on":""}" data-aci="${i}">${esc(e.nama)}<span>${esc(e.divisi||"")}</span></button>`).join(""); a.hidden=false; $("#pfNama").setAttribute("aria-expanded","true"); }
+$("#pfNama").addEventListener("input",()=>{ const q=$("#pfNama").value.trim(); if(PF_EMP&&q!==PF_EMP.nama) pfClearEmp();
+  clearTimeout(PF_ACT); if(!PUB_EMP_ON||q.length<2){ PF_AC=[]; pfAcClose(); return; }
+  PF_ACT=setTimeout(async()=>{ const seq=++PF_ACSEQ; try{ const r=await call("searchEmployees",[q]); if(seq!==PF_ACSEQ) return; PF_AC=r||[]; PF_ACI=-1; pfAcRender(); }catch(_){ } },220); });
+$("#pfNama").addEventListener("keydown",e=>{ if($("#pfAc").hidden) return;
+  if(e.key==="ArrowDown"){ e.preventDefault(); PF_ACI=Math.min(PF_AC.length-1,PF_ACI+1); pfAcRender(); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); PF_ACI=Math.max(0,PF_ACI-1); pfAcRender(); }
+  else if(e.key==="Enter"&&PF_ACI>=0){ e.preventDefault(); pfSetEmp(PF_AC[PF_ACI]); pfAcClose(); }
+  else if(e.key==="Escape") pfAcClose(); });
+$("#pfNama").addEventListener("blur",()=>setTimeout(pfAcClose,180));
+$("#pfAc").addEventListener("mousedown",e=>{ const b=e.target.closest("[data-aci]"); if(!b) return; e.preventDefault(); pfSetEmp(PF_AC[+b.dataset.aci]); pfAcClose(); $("#pfJudul").focus(); });
+$("#pubForm").addEventListener("click",e=>{ const g=e.target.closest("[data-ganti]"); if(!g) return; e.preventDefault(); const inp=g.dataset.ganti; g.closest(".emp-chip").hidden=true; $(inp).hidden=false; $(inp).focus(); });
 function pubMine(){ try{ return JSON.parse(localStorage.getItem("lhit-pub-tk")||"[]"); }catch(e){ return []; } }
 function pubView(v){ $("#pubSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.pv===v)); $("#pubForm").hidden=v!=="form"; $("#pubDone").hidden=true; $("#pubCek").hidden=v!=="cek";
   if(v==="cek"){ const m=pubMine(); $("#pcMine").innerHTML=m.length?`<div class="pc-mine"><span class="hint">Ticket yang pernah Anda kirim dari perangkat ini:</span>${m.map(x=>`<button class="btn" data-mine="${esc(x.no)}|${esc(x.kode)}">${esc(x.no)} · ${esc(x.judul)}</button>`).join("")}</div>`:""; } }
 async function pubInit(){ document.body.classList.add("pubmode"); ["#loading","#login","#actions"].forEach(x=>{ const e=$(x); if(e) e.hidden=true; });
   document.querySelector("header.top").hidden=true; document.querySelector("main").hidden=true; $("#pub").hidden=false; document.title="Helpdesk IT – Lapor Masalah";
   let last={}; try{ last=JSON.parse(localStorage.getItem("lhit-pub")||"{}"); $("#pfNama").value=last.nama||""; $("#pfEmail").value=last.email||""; $("#pfTelp").value=last.telp||""; }catch(e){}
-  divPicker("#pfDivSel","#pfDiv",null,last.divisi);
+  divPicker("#pfDivSel","#pfDiv",null,last.divisi); if(last.emp&&last.emp.k) pfSetEmp(last.emp);
   $("#pfPrio").innerHTML=["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("");
   $("#pfKat").innerHTML=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"].map(c=>`<option>${esc(c)}</option>`).join("");
-  call("ticketMeta",[]).then(m=>{ if(m.company) $("#pubCo").textContent=m.company; if(m.divs&&m.divs.length){ const cur=$("#pfDiv").value; divPicker("#pfDivSel","#pfDiv",m.divs,cur); } if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
+  call("ticketMeta",[]).then(m=>{ if(m.company) $("#pubCo").textContent=m.company; PUB_EMP_ON=!!m.emp; if(m.divs&&m.divs.length){ const cur=$("#pfDiv").value; divPicker("#pfDivSel","#pfDiv",m.divs,cur); } if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
   if(QS.get("tiket")){ pubView("cek"); $("#pcNo").value=QS.get("tiket"); $("#pcKode").value=QS.get("kode")||""; if(QS.get("kode")) pubCheck(); } else pubView("form"); }
 $("#pubSeg").onclick=e=>{ const b=e.target.closest("[data-pv]"); if(b) pubView(b.dataset.pv); };
 $("#pfPrio").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; PF_PRIO=b.dataset.p; $("#pfPrio").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
@@ -1433,13 +1478,15 @@ $("#pfFile").onchange=async e=>{ const fs=[...e.target.files].slice(0,3-PF_PH.le
 $("#pfPh").onclick=e=>{ const b=e.target.closest("[data-phx]"); if(b){ PF_PH.splice(+b.dataset.phx,1); pfPhRender(); } };
 $("#pubForm").onsubmit=async e=>{ e.preventDefault(); const v=id=>$(id).value.trim(), err=$("#pfErr"); err.textContent="";
   const t={nama:v("#pfNama"),divisi:v("#pfDiv"),email:v("#pfEmail"),telp:v("#pfTelp"),kategori:$("#pfKat").value,prioritas:PF_PRIO,judul:v("#pfJudul"),deskripsi:v("#pfDesk"),website:$("#pfWeb").value,ms:Date.now()-PF_T0,photos:PF_PH};
-  if(!t.nama||!t.divisi||!t.email||!t.judul||!t.deskripsi){ err.textContent=!t.divisi?"Pilih divisi Anda":"Lengkapi kolom yang bertanda *"; return; }
-  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t.email)){ err.textContent="Format email belum benar"; return; }
+  if(!t.nama||!t.divisi||!t.judul||!t.deskripsi){ err.textContent=!t.divisi?"Pilih divisi Anda":"Lengkapi kolom yang bertanda *"; return; }
+  t.emp=PF_EMP?PF_EMP.k:""; if(PF_EMP&&PF_EMP.email&&!$("#pfEmChip").hidden) t.email=""; if(PF_EMP&&PF_EMP.wa&&!$("#pfWaChip").hidden) t.telp="";
+  if(!t.email&&!(PF_EMP&&PF_EMP.email&&!$("#pfEmChip").hidden)){ err.textContent="Isi email kantor"; return; }
+  if(t.email&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t.email)){ err.textContent="Format email belum benar"; return; }
   const b=$("#pfSend"); b.disabled=true; b.textContent="Mengirim…";
   try{ const r=await call("submitTicket",[t]);
-    try{ localStorage.setItem("lhit-pub",JSON.stringify({nama:t.nama,divisi:t.divisi,email:t.email,telp:t.telp})); const m=pubMine().filter(x=>x.no!==r.no); m.unshift({no:r.no,kode:r.kode,judul:t.judul}); localStorage.setItem("lhit-pub-tk",JSON.stringify(m.slice(0,10))); }catch(_){}
+    try{ localStorage.setItem("lhit-pub",JSON.stringify({nama:t.nama,divisi:t.divisi,email:t.email,telp:t.telp,emp:PF_EMP})); const m=pubMine().filter(x=>x.no!==r.no); m.unshift({no:r.no,kode:r.kode,judul:t.judul}); localStorage.setItem("lhit-pub-tk",JSON.stringify(m.slice(0,10))); }catch(_){}
     $("#pubForm").hidden=true; $("#pubDone").hidden=false;
-    $("#pubDone").innerHTML=`<div class="pub-ok">✅ Ticket Anda sudah terkirim ke tim IT.<div class="big">${esc(r.no)}</div>Kode cek status: <b>${esc(r.kode)}</b><p class="hint">Konfirmasi juga dikirim ke ${esc(t.email)}. Anda akan mendapat email saat ticket diproses dan selesai.</p>
+    $("#pubDone").innerHTML=`<div class="pub-ok">✅ Ticket Anda sudah terkirim ke tim IT.<div class="big">${esc(r.no)}</div>Kode cek status: <b>${esc(r.kode)}</b><p class="hint">Konfirmasi juga dikirim ke ${esc(t.email||(PF_EMP&&PF_EMP.email)||"email Anda")}. Anda akan mendapat email saat ticket diproses dan selesai.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="${esc(r.link)}" style="text-decoration:none">Lihat status ticket</a><button class="btn" id="pfAgain">Lapor masalah lain</button></div></div>`;
     $("#pfAgain").onclick=()=>{ ["#pfJudul","#pfDesk"].forEach(x=>$(x).value=""); PF_PH=[]; pfPhRender(); PF_T0=Date.now(); pubView("form"); };
     window.scrollTo(0,0); }
@@ -1459,6 +1506,57 @@ function pubStatRender(t,kode){ const open=!/^(Selesai|Ditolak)$/.test(t.status)
     try{ pubStatRender(await call("ticketReply",[t.no,kode,m]),kode); toast("Balasan terkirim ke IT"); }catch(e){ toast(e.message); s.disabled=false; s.textContent="Kirim balasan"; } }; }
 $("#pcGo").onclick=pubCheck;
 $("#pcMine").onclick=e=>{ const b=e.target.closest("[data-mine]"); if(!b) return; const [n,k]=b.dataset.mine.split("|"); $("#pcNo").value=n; $("#pcKode").value=k; pubCheck(); };
+
+/* ---------- data karyawan (IT) ---------- */
+let EMPS=null, EMP_P=null;
+function empLoad(){ if(EMP_P) return EMP_P; return EMP_P=run("listEmployees").then(l=>{ EMPS=l; if(CACHE){ CACHE.emps=l; cacheSave(); } return l; }).finally(()=>{ EMP_P=null; }); }
+async function empEnsure(){ if(EMPS) return EMPS; try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.emps){ EMPS=CACHE.emps; empLoad().catch(()=>{}); return EMPS; } }catch(_){} try{ return await empLoad(); }catch(_){ EMPS=[]; return EMPS; } }
+async function emStat(){ try{ const l=await empLoad(); const a=l.filter(e=>e.aktif); $("#emStat").textContent=`${a.length} karyawan aktif · ${a.filter(e=>e.email).length} sudah ada email · ${a.filter(e=>e.wa).length} ada WA`; }
+  catch(e){ $("#emStat").textContent=/tidak dikenal: listEmployees/i.test(e.message)?"Fitur ini belum aktif di server. Perbarui Code.gs (Versi baru).":"Gagal memuat: "+e.message; } }
+let EM=[], EM_SEQ=0;
+const emDirtyN=()=>EM.filter(x=>x.ch||x.del||x.baru).length;
+function emDivs(){ const d=new Set(((INIT&&INIT.settings&&INIT.settings.divisions)||DIV_DEF).concat(EM.map(x=>x.divisi).filter(Boolean))); return [...d]; }
+function emRender(){ const q=$("#emQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean), dv=$("#emDivF").value, divs=emDivs();
+  $("#dlEmDiv").innerHTML=divs.map(d=>`<option value="${esc(d)}">`).join(""); const cur=$("#emDivF").value;
+  $("#emDivF").innerHTML='<option value="">Semua divisi</option>'+divs.map(d=>`<option>${esc(d)}</option>`).join(""); $("#emDivF").value=cur;
+  const L=EM.filter(x=>!x.del&&(!dv||x.divisi===dv)&&q.every(w=>[x.nama,x.divisi,x.email,x.nik,x.jabatan].join(" ").toLowerCase().indexOf(w)>=0));
+  $("#emList").innerHTML=`<div class="em-r em-h"><span>Nama</span><span>Divisi</span><span>Email</span><span>No. WA</span><span>Aktif</span><span></span></div>`+
+    L.map(x=>`<div class="em-r${x.ch||x.baru?" ch":""}${x.aktif?"":" off"}" data-i="${x.i}"><input class="in" data-f="nama" value="${esc(x.nama||"")}" placeholder="Nama"><input class="in" data-f="divisi" list="dlEmDiv" value="${esc(x.divisi||"")}" placeholder="Divisi">
+      <input class="in" data-f="email" type="email" value="${esc(x.email||"")}" placeholder="nama@woori-consulting.com"><input class="in" data-f="wa" type="tel" value="${esc(x.wa||"")}" placeholder="08…">
+      <input type="checkbox" data-f="aktif" ${x.aktif?"checked":""} title="Aktif" style="width:18px;height:18px"><button type="button" data-del="${x.i}" title="Hapus">🗑</button>${x.nik||x.jabatan?`<small>${esc([x.nik,x.jabatan].filter(Boolean).join(" · "))}</small>`:""}</div>`).join("");
+  const n=emDirtyN(); $("#emSave").disabled=!n; $("#emDirty").textContent=n?n+" perubahan belum disimpan":""; $("#emSub").textContent=EM.filter(x=>!x.del).length+" karyawan · tampil "+L.length; }
+function emSet(l){ EM=(l||[]).map(e=>Object.assign({i:++EM_SEQ},e)); emRender(); }
+$("#emOpen").onclick=async()=>{ const d=$("#emDlg"); $("#emList").innerHTML='<p class="hint">Memuat…</p>'; if(!d.open) d.showModal(); try{ emSet(await empLoad()); }catch(e){ $("#emList").innerHTML=`<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; } };
+$("#emClose").onclick=()=>{ if(emDirtyN()&&!confirm("Ada perubahan yang belum disimpan. Tutup tanpa menyimpan?")) return; $("#emDlg").close(); };
+$("#emQ").addEventListener("input",emRender); $("#emDivF").onchange=emRender;
+$("#emList").addEventListener("input",e=>{ const r=e.target.closest("[data-i]"), f=e.target.dataset.f; if(!r||!f) return; const x=EM.find(y=>y.i===+r.dataset.i);
+  x[f]=f==="aktif"?e.target.checked:e.target.value; x.ch=true; r.classList.add("ch"); r.classList.toggle("off",!x.aktif); const n=emDirtyN(); $("#emSave").disabled=!n; $("#emDirty").textContent=n+" perubahan belum disimpan"; });
+$("#emList").addEventListener("change",e=>{ if(e.target.dataset.f==="aktif") e.target.dispatchEvent(new Event("input",{bubbles:true})); });
+$("#emList").addEventListener("click",e=>{ const b=e.target.closest("[data-del]"); if(!b) return; const x=EM.find(y=>y.i===+b.dataset.del); if(!confirm(`Hapus ${x.nama||"baris ini"} dari data karyawan?`)) return; if(x.baru) EM=EM.filter(y=>y!==x); else x.del=true; emRender(); });
+$("#emAdd").onclick=()=>{ $("#emQ").value=""; $("#emDivF").value=""; EM.unshift({i:++EM_SEQ,nama:"",divisi:"",email:"",wa:"",aktif:true,baru:true}); emRender(); const f=$("#emList").querySelector('[data-f="nama"]'); if(f) f.focus(); };
+async function emSubmit(list,msg){ const r=await run("saveEmployees",list); EMPS=r.list; if(CACHE){ CACHE.emps=EMPS; cacheSave(); } emSet(EMPS); emStat(); toast(msg(r)); }
+$("#emSave").onclick=async()=>{ const list=EM.filter(x=>x.del&&!x.baru).map(x=>({k:x.k,hapus:true})).concat(EM.filter(x=>!x.del&&(x.ch||x.baru)&&String(x.nama||"").trim()).map(x=>({k:x.baru?"":x.k,nik:x.nik||"",nama:x.nama,divisi:x.divisi,jabatan:x.jabatan||"",email:x.email,wa:x.wa,aktif:x.aktif})));
+  const badE=list.find(x=>x.email&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x.email)); if(badE){ toast("Format email belum benar: "+badE.email); return; }
+  const b=$("#emSave"); b.disabled=true; b.textContent="Menyimpan…";
+  try{ await emSubmit(list,r=>`✓ Tersimpan: ${r.add} baru, ${r.upd} diubah, ${r.del} dihapus`); }catch(e){ toast("Gagal: "+e.message); } b.textContent="Simpan perubahan"; b.disabled=!emDirtyN(); };
+/* import: bentuk per departemen (baris judul departemen, lalu NO / NIK / NAMA PEGAWAI / JABATAN) atau tabel biasa */
+const EM_SEC={DIREKTUR:"DIRECTOR",DIRECTOR:"DIRECTOR","WOORI SUKSES BERSAMA (CAFÉ)":"CAFÉ","WOORI SUKSES BERSAMA (CAFE)":"CAFÉ","WOORI CONSULTING (MAGANG)":"MAGANG"};
+function emParse(rows){ const hi=rows.findIndex(r=>r.some(c=>/^nama/i.test(String(c).trim()))); if(hi<0) return [];
+  const H=rows[hi].map(c=>String(c).trim().toLowerCase()), col=re=>H.findIndex(h=>re.test(h));
+  const cN=col(/^nama/), cK=col(/^nik$|^no\.? ?induk/), cJ=col(/jabatan|posisi/), cD=col(/divisi|departemen|department|dept/), cE=col(/e-?mail/), cW=col(/^(no\.?\s*)?(wa|whatsapp|hp|handphone|telepon|telp|phone)\b/), out=[]; let sec="";
+  rows.slice(hi+1).forEach(r=>{ const nama=String(r[cN]==null?"":r[cN]).trim(), first=String(r[0]==null?"":r[0]).trim();
+    if(!nama){ if(first&&isNaN(+first)) sec=EM_SEC[first.toUpperCase()]||first.toUpperCase().replace(/^WOORI SUKSES BERSAMA \((.+)\)$/,"$1").replace(/^WOORI CONSULTING \((.+)\)$/,"$1"); return; }
+    if(/^sub ?total|^total/i.test(nama)) return;
+    out.push({nik:cK>=0?String(r[cK]||"").trim():"",nama,jabatan:cJ>=0?String(r[cJ]||"").trim():"",divisi:(cD>=0&&String(r[cD]||"").trim())||sec,email:cE>=0?String(r[cE]||"").trim():undefined,wa:cW>=0?String(r[cW]||"").trim():undefined}); });
+  return out.map(o=>{ Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]); return o; }); }
+$("#emImp").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{ const X=await loadXlsx(), wb=X.read(await f.arrayBuffer()), rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false}), list=emParse(rows);
+    if(!list.length){ toast("Kolom Nama tidak ditemukan di file ini"); return; }
+    const per={}; list.forEach(x=>per[x.divisi||"-"]=(per[x.divisi||"-"]||0)+1);
+    if(!confirm(`Import ${list.length} karyawan dari ${f.name}?\n\n${Object.entries(per).map(([k,n])=>k+": "+n).join("\n")}\n\nNama/NIK yang sudah ada diperbarui (email & WA yang sudah diisi tetap), sisanya ditambahkan.`)) return;
+    await emSubmit(list,r=>`✓ Import: ${r.add} baru, ${r.upd} diperbarui`); }catch(err){ toast("Gagal import: "+err.message); } };
+$("#emExp").onclick=async()=>{ try{ const X=await loadXlsx(), rows=[["NIK","Nama","Divisi","Jabatan","Email","No. WA","Aktif"]].concat(EM.filter(x=>!x.del).map(x=>[x.nik||"",x.nama,x.divisi||"",x.jabatan||"",x.email||"",x.wa||"",x.aktif?"Ya":"Tidak"]));
+    const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,asSheet(X,rows),"Karyawan"); X.writeFile(wb,`Data-Karyawan-${iso(new Date())}.xlsx`); }catch(e){ toast(e.message); } };
 
 /* ---------- backup & export ---------- */
 function bkRender(b){ if(!b) return;
