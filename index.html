@@ -259,6 +259,14 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .tk h3{font-size:15.5px;margin:0}.tk p{margin:2px 0 0;font-size:13px;color:var(--muted)}.tk .tk-r{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}.tk .tk-r .pill{margin:0 0 4px}
 .pill.urg{background:var(--bad);color:#fff}.pill.hi{background:var(--bad-soft);color:var(--bad)}
 .tkdlg{max-width:720px}
+.as-f{width:auto;max-width:190px}.as-row2{margin-top:8px;align-items:center}.as-row2 .as-grow{flex:1}.tk-row #asQ{flex:1;min-width:200px}.as-row2 .btn{padding:7px 11px;font-size:13.5px}
+.as{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.as:hover{border-color:var(--accent)}.as input[type=checkbox]{width:18px;height:18px;margin-top:3px}.as .ab{cursor:pointer;min-width:0}.as h3{font-size:15px;margin:0}.as h3 code{font-family:inherit;color:var(--accent);margin-right:6px}
+.as p{margin:2px 0 0;font-size:13px;color:var(--muted)}.as .ar{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}.as.off{opacity:.6}
+.as-qr{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}.as-qr svg{width:96px;height:96px;flex:none;background:#fff;padding:4px;border-radius:6px}
+.as-qr b{font-size:18px;display:block}.sc-wrap{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}.sc-wrap video{width:100%;height:100%;object-fit:cover}
+.sc-frame{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.85);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}.sc-cnt{font-size:14px;margin:6px 0}
+.lb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}
 .fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:28px;padding:14px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 @media(min-width:721px){.fab{display:none}}
 .wa-paste{width:100%;padding:12px;font-size:15px}.ppl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ppl button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
@@ -290,7 +298,7 @@ label.f.has-tr{position:relative}
 .trbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 10px;padding:8px 10px;border:1px dashed #f3c2c2;border-radius:10px;background:#fffafa;font-size:13px;color:var(--muted)}
 .mstat{display:flex;flex-direction:column;align-items:flex-end;gap:4px;align-self:center;min-width:220px}.mstat .svbar{width:220px}
 [hidden]{display:none!important}
-@media(max-width:640px){.in,.task .in{font-size:16px}.tabs{width:100%;margin:0}.tab{flex:1;padding:6px 4px;font-size:13px}.actions .btn{flex:1}}
+@media(max-width:640px){.in,.task .in{font-size:16px}.tabs{width:100%;margin:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:1 0 auto;padding:6px 9px;font-size:13px}.as-f{max-width:none;flex:1}.actions .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -339,6 +347,7 @@ label.f.has-tr{position:relative}
     <button class="tab" data-v="dar" aria-selected="false">Data Report</button>
     <button class="tab" data-v="memo" aria-selected="false">Memo</button>
     <button class="tab" data-v="ticket" aria-selected="false">Ticket<span class="tkb" id="tkBadge" hidden></span></button>
+    <button class="tab" data-v="aset" aria-selected="false">Aset</button>
     <button class="tab" data-v="review" aria-selected="false" hidden>Review atasan</button>
   </nav>
   <button class="gear" id="setBtn" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -475,6 +484,18 @@ label.f.has-tr{position:relative}
   <div class="list" id="tkList"><p class="hint">Memuat…</p></div>
 </section>
 
+<section id="v-aset" hidden>
+  <div class="tk-tools">
+    <div class="tk-row"><button class="btn primary" id="asAdd">＋ Tambah aset</button><button class="btn primary" id="asScan">📷 Scan QR</button>
+      <input class="in" id="asQ" type="search" placeholder="Cari kode, nama, serial, pemegang, lokasi…" autocomplete="off">
+      <select class="in as-f" id="asCat"><option value="">Semua kategori</option></select><select class="in as-f" id="asSt"><option value="">Semua status</option></select></div>
+    <div class="tk-row as-row2"><span class="hint" id="asSum"></span><span class="as-grow"></span>
+      <button class="btn" id="asSelAll">☑ Pilih semua</button><button class="btn" id="asPrint" disabled>🏷 Cetak label</button><button class="btn" id="asOpname">✅ Cek fisik (opname)</button>
+      <button class="btn" id="asExport">⬇ Excel</button><label class="btn" id="asImportL">⬆ Import<input type="file" hidden accept=".xlsx,.xls,.csv" id="asImport"></label><button class="btn" id="asTpl" title="Unduh template Excel untuk import">Template</button></div>
+  </div>
+  <div class="list" id="asList"><p class="hint">Memuat…</p></div>
+</section>
+
 <section id="v-review" hidden>
   <div class="tools"><label class="f">Status<select class="in" id="rStatus"><option value="Menunggu review">Menunggu review</option><option value="Perlu revisi">Perlu revisi</option><option value="Disetujui">Disetujui</option><option value="">Semua</option></select></label><label class="f">Bulan<input type="month" class="in" id="rMonth"></label></div>
   <div class="list" id="rList"></div>
@@ -538,6 +559,35 @@ label.f.has-tr{position:relative}
 <dialog id="tkDlg" class="setdlg tkdlg" aria-labelledby="tkTitle">
   <div class="set-head"><div><span class="hint" id="tkNo"></span><h3 id="tkTitle" style="overflow-wrap:anywhere"></h3></div><button class="x" id="tkClose" aria-label="Tutup">×</button></div>
   <div class="set-body" id="tkBody"></div>
+</dialog>
+<dialog id="asDlg" class="setdlg tkdlg" aria-labelledby="asTitle">
+  <div class="set-head"><div><span class="hint" id="asNo"></span><h3 id="asTitle" style="overflow-wrap:anywhere"></h3></div><button class="x" id="asClose" aria-label="Tutup">×</button></div>
+  <div class="set-body" id="asBody"></div>
+</dialog>
+<dialog id="scDlg" class="setdlg tkdlg" aria-labelledby="scTitle">
+  <div class="set-head"><div><span class="hint" id="scSub">Arahkan kamera ke label QR</span><h3 id="scTitle">Scan QR aset</h3></div><button class="x" id="scClose" aria-label="Tutup">×</button></div>
+  <div class="set-body">
+    <div class="sc-wrap"><video id="scVid" playsinline muted></video><div class="sc-frame"></div></div>
+    <p class="hint" id="scMsg" style="margin:8px 0"></p>
+    <div id="scOp" hidden><div class="row c2"><label class="f">Lokasi pengecekan (opsional)<input class="in" id="scLok" placeholder="Contoh: Lt 2 – Ruang HRD"></label>
+      <label class="f">Kondisi<select class="in" id="scKon"><option value="">(tidak diubah)</option><option>Baik</option><option>Perlu perbaikan</option><option>Rusak</option></select></label></div>
+      <div class="sc-cnt" id="scCnt"></div><div class="list" id="scDone"></div></div>
+    <div class="tk-row" style="margin-top:10px"><input class="in" id="scCode" placeholder="Atau ketik kode aset" autocomplete="off"><button class="btn" id="scGo">Cari</button></div>
+  </div>
+</dialog>
+<dialog id="lbDlg" class="setdlg" aria-labelledby="lbTitle">
+  <div class="set-head"><div><span class="hint" id="lbSub"></span><h3 id="lbTitle">Cetak label QR</h3></div><button class="x" id="lbClose" aria-label="Tutup">×</button></div>
+  <div class="set-body">
+    <label class="f">Jenis kertas stiker A4<select class="in" id="lbPre"></select></label>
+    <div class="lb-grid"><label class="f">Kolom<input class="in" type="number" id="lbC" min="1" max="8"></label><label class="f">Baris<input class="in" type="number" id="lbR" min="1" max="20"></label>
+      <label class="f">Lebar label (mm)<input class="in" type="number" step="0.1" id="lbW"></label><label class="f">Tinggi label (mm)<input class="in" type="number" step="0.1" id="lbH"></label>
+      <label class="f">Margin atas (mm)<input class="in" type="number" step="0.1" id="lbT"></label><label class="f">Margin kiri (mm)<input class="in" type="number" step="0.1" id="lbL"></label>
+      <label class="f">Jarak antar kolom (mm)<input class="in" type="number" step="0.1" id="lbGX"></label><label class="f">Jarak antar baris (mm)<input class="in" type="number" step="0.1" id="lbGY"></label></div>
+    <label class="f">Mulai dari label ke-<input class="in" type="number" id="lbStart" min="1" value="1"><span class="hint">Untuk lembar stiker yang sebagian sudah terpakai</span></label>
+    <label class="bk-auto"><input type="checkbox" id="lbBorder"> Tampilkan garis tepi label (untuk uji cetak di kertas biasa)</label>
+    <p class="hint">Saat mencetak: ukuran kertas A4, skala 100% / "Actual size", margin "None". Uji dulu di kertas biasa lalu tumpuk dengan lembar stiker.</p>
+    <button class="btn primary" id="lbGo" style="width:100%">🖨 Cetak</button>
+  </div>
 </dialog>
 <dialog id="attDlg" class="attdlg"><div class="set-head"><h3 id="attName" style="font-size:16px;overflow-wrap:anywhere">Lampiran</h3><button class="x" id="attClose" aria-label="Tutup">×</button></div><div id="attBody" class="att-body"></div></dialog>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastBtn" hidden>Urungkan</button></div>
@@ -763,11 +813,11 @@ function moveInd(instant){ const sel=document.querySelector('.tab[aria-selected=
   if(instant) ind.classList.add("na"); ind.style.width=sel.offsetWidth+"px"; ind.style.height=sel.offsetHeight+"px"; ind.style.transform=`translate(${sel.offsetLeft}px,${sel.offsetTop}px)`;
   if(instant){ void ind.offsetWidth; requestAnimationFrame(()=>ind.classList.remove("na")); } }
 try{ new ResizeObserver(()=>moveInd(true)).observe(document.querySelector(".tabs")); }catch(e){ addEventListener("resize",()=>moveInd(true)); }
-function show(v){ const order=["write","mine","dar","memo","ticket","review"], from=order.indexOf(curV), to=order.indexOf(v);
+function show(v){ const order=["write","mine","dar","memo","ticket","aset","review"], from=order.indexOf(curV), to=order.indexOf(v);
   document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.v===v)); order.forEach(n=>$("#v-"+n).hidden=n!==v);
   if(v!==curV){ const el=$("#v-"+v); el.classList.remove("vin-r","vin-l"); void el.offsetWidth; el.classList.add(to>from?"vin-r":"vin-l");
     el.addEventListener("animationend",function f(ev){ if(ev.target===el){ el.classList.remove("vin-r","vin-l"); el.removeEventListener("animationend",f); } }); }
-  curV=v; moveInd(); $("#actions").hidden=v!=="write"; if(v==="mine") loadMine(); if(v==="dar"&&RK==="day") loadDar(); if(v==="review") loadReview(); if(v==="memo") loadMemos(); if(v==="ticket") loadTickets(); if(v==="dar"&&RK==="week") loadWeekly(); if(v==="dar"&&RK==="month") loadMonthly(); if(v==="dar") setTimeout(prefetchReports,800); window.scrollTo(0,0); }
+  curV=v; moveInd(); $("#actions").hidden=v!=="write"; if(v==="mine") loadMine(); if(v==="dar"&&RK==="day") loadDar(); if(v==="review") loadReview(); if(v==="memo") loadMemos(); if(v==="ticket") loadTickets(); if(v==="aset") loadAssets(); if(v==="dar"&&RK==="week") loadWeekly(); if(v==="dar"&&RK==="month") loadMonthly(); if(v==="dar") setTimeout(prefetchReports,800); window.scrollTo(0,0); }
 $("#date").onchange=async e=>{ if(dirty&&!RO) await save(false,true); loadDate(e.target.value); };
 $("#sys").onclick=e=>{ const b=e.target.closest(".sys"); if(!b) return; const s=b.dataset.sys; R.systems[s]=ST3[(ST3.indexOf(R.systems[s])+1)%3]; renderSys(); changed(); };
 $("#checks").onchange=e=>{ const t=e.target;
@@ -1152,6 +1202,7 @@ $("#fab").onclick=()=>{ if(curV!=="ticket") show("ticket"); openWaForm(); };
 /* buka langsung dari pintasan HP (?catat / ?ticket) atau dari menu Bagikan (share) aplikasi lain */
 let INTENT_DONE=false;
 function handleIntent(){ if(INTENT_DONE||PUBMODE) return; const q=new URLSearchParams(location.search), shared=[q.get("title"),q.get("text"),q.get("url")].filter(Boolean).join("\n");
+  if(q.get("aset")){ INTENT_DONE=true; const k=q.get("aset"); try{ history.replaceState(null,"",location.pathname); }catch(_){} show("aset"); asOpenCode(k); return; }
   if(!q.has("catat")&&!q.has("ticket")&&!shared) return; INTENT_DONE=true;
   try{ history.replaceState(null,"",location.pathname); }catch(_){}
   show("ticket"); if(q.has("catat")||shared) openWaForm(shared||""); }
@@ -1174,6 +1225,191 @@ function renderTkStats(){ const box=$("#tkStats"); if(box.hidden||!TKS) return; 
     <p class="hint" style="margin:10px 0 0">Target respon pertama: Darurat 15 menit · Tinggi 1 jam · Normal 4 jam · Rendah 1 hari. Waktu dihitung dari pesan masuk sampai status pertama kali diubah dari Baru.</p>`;
   $("#tkSm").onchange=e=>{ TK_SM=e.target.value||TK_SM; renderTkStats(); }; }
 $("#tkStatBtn").onclick=()=>{ const b=$("#tkStatBtn"), on=b.getAttribute("aria-pressed")!=="true"; b.setAttribute("aria-pressed",on); b.classList.toggle("primary",on); $("#tkStats").hidden=!on; renderTkStats(); };
+
+/* ================= INVENTARIS ASET + LABEL QR ================= */
+const AS_KON=["Baik","Perlu perbaikan","Rusak"], AS_STS=["Dipakai","Cadangan / stok","Dipinjam","Diperbaiki","Dihapus / disposal"];
+let ASSETS=null, AS_SEL=new Set(), AS_CUR=null, AS_P=null;
+const loadLib=(src,sri,g)=>new Promise((res,rej)=>{ if(window[g]) return res(window[g]); const sc=document.createElement("script"); sc.src=src; sc.integrity=sri; sc.crossOrigin="anonymous"; sc.referrerPolicy="no-referrer";
+  sc.onload=()=>res(window[g]); sc.onerror=()=>rej(new Error("Gagal memuat modul. Periksa internet.")); document.head.appendChild(sc); });
+const loadQr=()=>loadLib("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js","sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k","qrcode");
+const loadJsQR=()=>loadLib("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js","sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx","jsQR");
+const asUrl=k=>location.origin+location.pathname+"?aset="+encodeURIComponent(k);
+function qrSvg(text){ const q=qrcode(0,"M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:4,margin:8,scalable:true}); }   // margin = area putih agar mudah di-scan
+const asCats=()=>(INIT&&INIT.settings&&INIT.settings.assetCats)||[{nama:"Laptop",kode:"LPT"},{nama:"Komputer / PC",kode:"PC"},{nama:"Printer / Scanner",kode:"PRN"},{nama:"Lainnya",kode:"LN"}];
+const konPill=k=>`<span class="pill ${k==="Baik"?"ok":k==="Rusak"?"bad":"warn"}">${esc(k||"Baik")}</span>`;
+async function loadAssets(){ if(!ASSETS){ try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.assets){ ASSETS=CACHE.assets; renderAssets(); } }catch(_){} }
+  if(AS_P) return AS_P;
+  return AS_P=run("listAssets").then(l=>{ ASSETS=l; if(CACHE){ CACHE.assets=l; cacheSave(); } renderAssets(); return l; })
+    .catch(e=>{ $("#asList").innerHTML=`<p class="hint" style="color:var(--bad)">${esc(/tidak dikenal: listAssets/i.test(e.message)?"Fitur aset belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal memuat aset: "+e.message)}</p>`; throw e; })
+    .finally(()=>{ AS_P=null; }); }
+function asFiltered(){ const q=$("#asQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean), c=$("#asCat").value, st=$("#asSt").value;
+  return (ASSETS||[]).filter(a=>(!c||a.kategori===c)&&(st?a.status===st:a.status!=="Dihapus / disposal")&&q.every(w=>[a.kode,a.nama,a.merek,a.serial,a.pemegang,a.divisi,a.lokasi,a.kategori,a.catatan].join(" ").toLowerCase().indexOf(w)>=0)); }
+function renderAssets(){ if(!ASSETS) return;
+  const cats=[...new Set(asCats().map(c=>c.nama).concat(ASSETS.map(a=>a.kategori).filter(Boolean)))], cv=$("#asCat").value, sv=$("#asSt").value;
+  $("#asCat").innerHTML='<option value="">Semua kategori</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join(""); $("#asCat").value=cv;
+  $("#asSt").innerHTML='<option value="">Semua (tanpa disposal)</option>'+AS_STS.map(c=>`<option>${esc(c)}</option>`).join(""); $("#asSt").value=sv;
+  const L=asFiltered(), act=ASSETS.filter(a=>a.status!=="Dihapus / disposal"), lama=act.filter(a=>!a.dicek||dmin(a.dicek)>180*1440).length;
+  $("#asSum").textContent=`${act.length} aset aktif · ${act.filter(a=>a.kondisi==="Perlu perbaikan").length} perlu perbaikan · ${act.filter(a=>a.kondisi==="Rusak").length} rusak · ${lama} belum dicek 6 bulan`+(L.length!==act.length?` · tampil ${L.length}`:"");
+  $("#asList").innerHTML=L.length?L.map(a=>`<div class="as${a.status==="Dihapus / disposal"?" off":""}"><input type="checkbox" data-sel="${esc(a.kode)}"${AS_SEL.has(a.kode)?" checked":""} aria-label="Pilih ${esc(a.kode)}">
+    <div class="ab" data-as="${esc(a.kode)}"><h3><code>${esc(a.kode)}</code>${esc(a.nama)}</h3><p>${[a.merek,a.serial&&"SN "+a.serial].filter(Boolean).map(esc).join(" · ")}</p>
+      <p>${[a.pemegang&&"👤 "+a.pemegang+(a.divisi?" ("+a.divisi+")":""),a.lokasi&&"📍 "+a.lokasi].filter(Boolean).map(esc).join("  ·  ")||"—"}</p></div>
+    <div class="ar">${konPill(a.kondisi)}<br>${esc(a.status)}<br>${a.dicek?"dicek "+esc(ago(a.dicek)):"belum dicek"}</div></div>`).join("")
+    :`<p class="hint">${ASSETS.length?"Tidak ada aset yang cocok.":"Belum ada aset. Klik ＋ Tambah aset atau Import dari Excel."}</p>`;
+  asSelUpd(); }
+function asSelUpd(){ const n=AS_SEL.size; $("#asPrint").disabled=!n; $("#asPrint").textContent=n?`🏷 Cetak label (${n})`:"🏷 Cetak label"; }
+["#asQ"].forEach(x=>$(x).addEventListener("input",()=>renderAssets())); $("#asCat").onchange=renderAssets; $("#asSt").onchange=renderAssets;
+$("#asList").onclick=e=>{ const c=e.target.closest("[data-sel]"); if(c){ c.checked?AS_SEL.add(c.dataset.sel):AS_SEL.delete(c.dataset.sel); asSelUpd(); return; }
+  const b=e.target.closest("[data-as]"); if(b) openAsset(ASSETS.find(a=>a.kode===b.dataset.as)); };
+$("#asSelAll").onclick=()=>{ const L=asFiltered(), all=L.length&&L.every(a=>AS_SEL.has(a.kode)); L.forEach(a=>all?AS_SEL.delete(a.kode):AS_SEL.add(a.kode)); renderAssets(); };
+$("#asAdd").onclick=()=>openAsset(null);
+async function asOpenCode(k){ k=String(k||"").trim().toUpperCase(); try{ if(!ASSETS) await loadAssets(); }catch(_){ return; }
+  const a=ASSETS.find(x=>x.kode.toUpperCase()===k); if(a) openAsset(a); else if(confirm(`Kode ${k} belum ada di inventaris. Tambahkan sebagai aset baru?`)) openAsset(null,k); }
+function asField(id,label,val,type,extra){ return `<label class="f">${label}<input class="in" id="${id}" ${type?`type="${type}"`:""} value="${esc(val||"")}" ${extra||""}></label>`; }
+async function openAsset(a,newCode){ AS_CUR=a; const isNew=!a; a=a||{kode:newCode||"",kondisi:"Baik",status:"Dipakai",foto:[],riwayat:[]};
+  $("#asNo").textContent=isNew?"Aset baru":(a.kategori||"")+(a.dibuat?" · dicatat "+a.dibuat:""); $("#asTitle").textContent=isNew?"Tambah aset":a.nama;
+  const ppl=tkPeople(), rel=(TKS||[]).filter(t=>a.kode&&[t.judul,t.deskripsi,t.catatan].join(" ").toUpperCase().indexOf(a.kode.toUpperCase())>=0);
+  $("#asBody").innerHTML=`${isNew?"":`<div class="as-qr"><span id="asQrBox"></span><div><b>${esc(a.kode)}</b><span class="hint">Label QR membuka halaman aset ini di aplikasi (khusus tim IT).</span><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="asLbl">🏷 Cetak label ini</button><button class="btn sm" id="asCek">✅ Tandai sudah dicek</button></div></div></div>`}
+    <form id="asF" class="pub-form" novalidate>
+    <div class="row c2">${asField("afKode","Kode aset"+(isNew?" (kosongkan = otomatis)":""),a.kode,"",isNew?'placeholder="Otomatis, contoh IT-LPT-0001"':"readonly")}<label class="f">Kategori<select class="in" id="afKat">${asCats().map(c=>`<option${c.nama===a.kategori?" selected":""}>${esc(c.nama)}</option>`).join("")}${a.kategori&&!asCats().some(c=>c.nama===a.kategori)?`<option selected>${esc(a.kategori)}</option>`:""}</select></label></div>
+    ${asField("afNama","Nama aset *",a.nama,"",'maxlength="120" placeholder="Contoh: Laptop Lenovo ThinkPad E14"')}
+    <div class="row c2">${asField("afMerek","Merek / model",a.merek)}${asField("afSn","Serial number",a.serial)}</div>
+    <label class="f">Spesifikasi<textarea class="in" id="afSpek" rows="2" placeholder="Contoh: i5-1235U, RAM 16 GB, SSD 512 GB">${esc(a.spek||"")}</textarea></label>
+    <div class="row c2"><label class="f">Pemegang / pengguna<input class="in" id="afPeg" list="dlAsP" value="${esc(a.pemegang||"")}"></label><label class="f">Divisi<select class="in" id="afDivSel"></select><input class="in" id="afDiv" hidden style="margin-top:6px"></label></div>
+    <datalist id="dlAsP">${[...ppl.values()].map(p=>`<option value="${esc(p.nama)}">`).join("")}</datalist>
+    ${asField("afLok","Lokasi",a.lokasi,"",'placeholder="Contoh: Lt 2 – Ruang HRD"')}
+    <div class="row c2"><label class="f">Kondisi<select class="in" id="afKon">${AS_KON.map(k=>`<option${k===a.kondisi?" selected":""}>${k}</option>`).join("")}</select></label><label class="f">Status<select class="in" id="afSt">${AS_STS.map(k=>`<option${k===a.status?" selected":""}>${k}</option>`).join("")}</select></label></div>
+    <div class="row c2">${asField("afTgl","Tanggal beli",a.tglBeli,"date")}${asField("afHrg","Harga beli (Rp)",a.harga?Number(a.harga).toLocaleString("id-ID"):"","",'inputmode="numeric"')}</div>
+    <div class="row c2">${asField("afGar","Garansi sampai",a.garansi,"date")}${isNew?"":asField("afNote","Keterangan perubahan (opsional)","","",'placeholder="Contoh: serah terima ke karyawan baru"')}</div>
+    <label class="f">Catatan<textarea class="in" id="afCat" rows="2">${esc(a.catatan||"")}</textarea></label>
+    <div class="f"><span>Foto</span><div class="pf-ph" id="afPh"></div><label class="att-add">📷 Tambah foto<input type="file" hidden accept="image/*" id="afFile"></label></div>
+    <p class="pub-err" id="afErr"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="afSave" type="submit">Simpan</button>${isNew?"":`<button class="btn" type="button" id="afDel" style="color:var(--bad)">Hapus aset</button>`}</div></form>
+    ${isNew?"":`<h4 style="margin:16px 0 8px;font-size:14px">Riwayat</h4>${tlHtml((a.riwayat||[]).map(h=>Object.assign({},h)))}
+    ${rel.length?`<h4 style="margin:12px 0 8px;font-size:14px">Ticket terkait</h4>${rel.map(t=>`<button class="btn sm" data-reltk="${esc(t.no)}" style="margin:0 6px 6px 0">${esc(t.no)} · ${esc(t.judul)}</button>`).join("")}`:""}`}`;
+  divPicker("#afDivSel","#afDiv",INIT&&INIT.settings&&INIT.settings.divisions,a.divisi);
+  let foto=(a.foto||[]).slice();
+  const phR=()=>{ $("#afPh").innerHTML=foto.map((f,i)=>`<span><button type="button" class="chip-open" data-afv="${i}" style="position:static;width:auto;height:auto;border-radius:6px;background:var(--soft);color:var(--ink);padding:6px 10px">🖼 ${esc(f.name)}</button><button type="button" data-afx="${i}" aria-label="Hapus foto">×</button></span>`).join(""); };
+  phR();
+  $("#afPh").onclick=e=>{ const v=e.target.closest("[data-afv]"); if(v){ openAttachment(foto[+v.dataset.afv]); return; } const x=e.target.closest("[data-afx]"); if(x){ foto.splice(+x.dataset.afx,1); phR(); } };
+  $("#afFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; toast("Mengunggah foto…");
+    try{ const d=await shrinkImage(f), r=await run("uploadAttachment",iso(new Date()),($("#afKode").value||"aset")+"_"+d.name,d.mime,d.data); foto.push(r); phR(); toast("Foto ditambahkan, klik Simpan"); }catch(err){ toast("Gagal unggah: "+err.message); } };
+  $("#afPeg").addEventListener("change",()=>{ const p=ppl.get($("#afPeg").value.trim().toUpperCase()); if(p&&p.divisi&&!$("#afDiv").value) $("#afDivSel")._set(p.divisi); });
+  $("#afHrg").addEventListener("input",e=>{ const d=e.target.value.replace(/\D/g,""); e.target.value=d?Number(d).toLocaleString("id-ID"):""; });
+  $("#asF").onsubmit=async ev=>{ ev.preventDefault(); const v=id=>$(id).value.trim(); $("#afErr").textContent="";
+    const o={baru:isNew,kode:v("#afKode"),nama:v("#afNama"),kategori:$("#afKat").value,merek:v("#afMerek"),serial:v("#afSn"),spek:v("#afSpek"),pemegang:v("#afPeg"),divisi:v("#afDiv"),lokasi:v("#afLok"),
+      kondisi:$("#afKon").value,status:$("#afSt").value,tglBeli:v("#afTgl"),harga:v("#afHrg").replace(/\D/g,""),garansi:v("#afGar"),catatan:v("#afCat"),foto,note:isNew?"":v("#afNote")};
+    if(!o.nama){ $("#afErr").textContent="Isi nama aset"; return; }
+    const b=$("#afSave"); b.disabled=true; b.textContent="Menyimpan…";
+    try{ const r=await run("saveAsset",o,isNew?null:a.diperbarui); const i=ASSETS.findIndex(x=>x.kode===r.kode); if(i>=0) ASSETS[i]=r; else ASSETS.unshift(r);
+      if(CACHE){ CACHE.assets=ASSETS; cacheSave(); } renderAssets(); toast(isNew?`✓ Aset ${r.kode} ditambahkan`:"✓ Aset disimpan"); openAsset(r); }
+    catch(err){ $("#afErr").textContent=err.message.replace(/^KONFLIK:\s*/,""); if(/KONFLIK/.test(err.message)){ await loadAssets(); } b.disabled=false; b.textContent="Simpan"; } };
+  if(!isNew){
+    loadQr().then(()=>{ const bx=$("#asQrBox"); if(bx&&AS_CUR&&AS_CUR.kode===a.kode) bx.innerHTML=qrSvg(asUrl(a.kode)); }).catch(()=>{});
+    $("#asLbl").onclick=()=>openLabelDlg([a.kode]);
+    $("#asCek").onclick=async()=>{ try{ const r=await run("checkAsset",a.kode,"",""); asReplace(r); toast("✓ Ditandai sudah dicek"); openAsset(r); }catch(err){ toast(err.message); } };
+    $("#afDel").onclick=async()=>{ if(!confirm(`Hapus aset ${a.kode} dari inventaris?\n\nBila aset dijual/dibuang, lebih baik ubah Status menjadi "Dihapus / disposal" agar riwayatnya tetap tersimpan.`)) return;
+      try{ await run("deleteAsset",a.kode); ASSETS=ASSETS.filter(x=>x.kode!==a.kode); AS_SEL.delete(a.kode); if(CACHE){ CACHE.assets=ASSETS; cacheSave(); } renderAssets(); $("#asDlg").close(); toast("Aset dihapus"); }catch(err){ toast(err.message); } };
+    $("#asBody").querySelectorAll("[data-reltk]").forEach(b=>b.onclick=()=>{ $("#asDlg").close(); show("ticket"); openTicket(TKS.find(t=>t.no===b.dataset.reltk)); }); }
+  const d=$("#asDlg"); if(!d.open) d.showModal(); }
+function asReplace(r){ const i=ASSETS.findIndex(x=>x.kode===r.kode); if(i>=0) ASSETS[i]=r; if(CACHE){ CACHE.assets=ASSETS; cacheSave(); } renderAssets(); }
+$("#asClose").onclick=()=>$("#asDlg").close();
+
+/* ---------- cetak label QR di kertas stiker A4 ---------- */
+const LB_PRE=[{n:"A4 isi 24 (3×8) – 70×37 mm",c:3,r:8,w:70,h:37,t:0,l:0,gx:0,gy:0},{n:"A4 isi 21 (3×7) – 70×42,4 mm",c:3,r:7,w:70,h:42.4,t:0,l:0,gx:0,gy:0},
+  {n:"A4 isi 40 (4×10) – 48,5×25,4 mm",c:4,r:10,w:48.5,h:25.4,t:21.5,l:8,gx:0,gy:0},{n:"A4 isi 14 (2×7) – 99,1×38,1 mm",c:2,r:7,w:99.1,h:38.1,t:15.1,l:4.6,gx:2.5,gy:0},
+  {n:"A4 isi 65 (5×13) – 38,1×21,2 mm",c:5,r:13,w:38.1,h:21.2,t:10.7,l:4.7,gx:2.5,gy:0},{n:"Ukuran sendiri",custom:1}];
+let LB_CODES=[];
+const LB_F={c:"#lbC",r:"#lbR",w:"#lbW",h:"#lbH",t:"#lbT",l:"#lbL",gx:"#lbGX",gy:"#lbGY"};
+function lbLoad(){ try{ return JSON.parse(localStorage.getItem("lhit-lbl")||"null"); }catch(_){ return null; } }
+function lbFill(p){ Object.keys(LB_F).forEach(k=>$(LB_F[k]).value=p[k]); }
+function openLabelDlg(codes){ LB_CODES=codes.slice(); const saved=lbLoad();
+  $("#lbPre").innerHTML=LB_PRE.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join("");
+  if(saved){ $("#lbPre").value=String(saved.pre); lbFill(saved); } else { $("#lbPre").value="0"; lbFill(LB_PRE[0]); }
+  $("#lbSub").textContent=LB_CODES.length+" label akan dicetak"; const d=$("#lbDlg"); if(!d.open) d.showModal(); }
+$("#lbPre").onchange=()=>{ const p=LB_PRE[+$("#lbPre").value]; if(!p.custom) lbFill(p); };
+Object.values(LB_F).forEach(id=>$(id).addEventListener("input",()=>{ $("#lbPre").value=String(LB_PRE.length-1); }));
+$("#lbClose").onclick=()=>$("#lbDlg").close();
+$("#asPrint").onclick=()=>openLabelDlg([...AS_SEL].filter(k=>ASSETS.some(a=>a.kode===k)));
+$("#lbGo").onclick=async()=>{ const L={pre:+$("#lbPre").value}; Object.keys(LB_F).forEach(k=>L[k]=parseFloat($(LB_F[k]).value)||0);
+  if(L.c<1||L.r<1||L.w<10||L.h<10){ toast("Periksa ukuran label"); return; } try{ localStorage.setItem("lhit-lbl",JSON.stringify(L)); }catch(_){}
+  try{ await loadQr(); }catch(e){ toast(e.message); return; }
+  const start=Math.max(1,parseInt($("#lbStart").value)||1)-1, per=L.c*L.r, border=$("#lbBorder").checked, co=(INIT&&INIT.settings&&INIT.settings.company)||"";
+  const items=Array(start).fill(null).concat(LB_CODES.map(k=>ASSETS.find(a=>a.kode===k)).filter(Boolean)), pages=[];
+  for(let i=0;i<items.length;i+=per) pages.push(items.slice(i,i+per));
+  const q=Math.min(L.h-4,L.w*0.45), fs=Math.max(5.5,Math.min(9,L.h*0.2)), cell=a=>a?`<div class="lb"><div class="q">${qrSvg(asUrl(a.kode))}</div><div class="t"><div class="co">${esc(co||"Aset IT")}</div><div class="k">${esc(a.kode)}</div><div class="n">${esc(a.nama)}</div></div></div>`:`<div class="lb e"></div>`;
+  const w=window.open("","_blank"); if(!w){ toast("Izinkan pop-up untuk mencetak"); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Label aset</title><style>
+    @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .pg{width:210mm;height:297mm;padding:${L.t}mm 0 0 ${L.l}mm;display:grid;grid-template-columns:repeat(${L.c},${L.w}mm);grid-auto-rows:${L.h}mm;column-gap:${L.gx}mm;row-gap:${L.gy}mm;align-content:start;page-break-after:always;overflow:hidden}
+    .pg:last-child{page-break-after:auto}.lb{display:flex;align-items:center;gap:1.8mm;padding:1.5mm 2mm;overflow:hidden;${border?"outline:0.2mm dashed #999;outline-offset:-0.1mm;":""}}
+    .q{width:${q}mm;height:${q}mm;flex:none}.q svg{width:100%;height:100%;display:block}.t{min-width:0;line-height:1.15}
+    .co{font-size:${fs*0.72}pt;color:#444;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k{font-size:${fs*1.15}pt;font-weight:700;margin:0.6mm 0;white-space:nowrap}
+    .n{font-size:${fs*0.85}pt;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    @media screen{body{background:#888}.pg{background:#fff;margin:10px auto;box-shadow:0 2px 8px rgba(0,0,0,.3)}}</style></head>
+    <body>${pages.map(pg=>`<div class="pg">${pg.map(cell).join("")}</div>`).join("")}<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+  w.document.close(); $("#lbDlg").close(); };
+
+/* ---------- scan QR dengan kamera (cari aset / cek fisik) ---------- */
+let SC={mode:"open",stream:null,raf:0,last:"",lastAt:0,done:[],det:null};
+function scCode(txt){ txt=String(txt||"").trim(); try{ const u=new URL(txt); const k=u.searchParams.get("aset"); if(k) return k.toUpperCase(); }catch(_){} return txt.toUpperCase(); }
+function beep(){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(), o=c.createOscillator(), g=c.createGain(); o.frequency.value=880; g.gain.value=.08; o.connect(g); g.connect(c.destination); o.start(); setTimeout(()=>{ o.stop(); c.close(); },120); }catch(_){} if(navigator.vibrate) navigator.vibrate(60); }
+async function openScanner(mode){ SC.mode=mode; SC.done=[]; SC.last=""; try{ if(!ASSETS) await loadAssets(); }catch(_){}
+  $("#scTitle").textContent=mode==="opname"?"Cek fisik aset (opname)":"Scan QR aset"; $("#scOp").hidden=mode!=="opname"; $("#scDone").innerHTML=""; scCount();
+  $("#scMsg").textContent="Menyalakan kamera…"; const d=$("#scDlg"); if(!d.open) d.showModal();
+  try{ SC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false}); }
+  catch(e){ $("#scMsg").textContent="Kamera tidak bisa dibuka ("+(e.name==="NotAllowedError"?"izin kamera ditolak":e.message)+"). Ketik kode aset di bawah."; return; }
+  const v=$("#scVid"); v.srcObject=SC.stream; await v.play().catch(()=>{});
+  if("BarcodeDetector" in window){ try{ const f=await BarcodeDetector.getSupportedFormats(); if(f.indexOf("qr_code")>=0) SC.det=new BarcodeDetector({formats:["qr_code"]}); }catch(_){ SC.det=null; } }
+  if(!SC.det){ try{ await loadJsQR(); }catch(e){ $("#scMsg").textContent=e.message; return; } }
+  $("#scMsg").textContent=mode==="opname"?"Scan label satu per satu. Setiap aset yang terbaca langsung dicatat sudah dicek.":"Arahkan kamera ke label QR."; scLoop(); }
+const scCanvas=document.createElement("canvas");
+async function scLoop(){ const v=$("#scVid"); if(!SC.stream) return;
+  if(v.readyState>=2){ let txt="";
+    try{ if(SC.det){ const r=await SC.det.detect(v); if(r&&r[0]) txt=r[0].rawValue; }
+      else { const W=Math.min(640,v.videoWidth), H=Math.round(v.videoHeight*W/v.videoWidth); scCanvas.width=W; scCanvas.height=H; const cx=scCanvas.getContext("2d",{willReadFrequently:true}); cx.drawImage(v,0,0,W,H);
+        const img=cx.getImageData(0,0,W,H), r=jsQR(img.data,W,H,{inversionAttempts:"dontInvert"}); if(r) txt=r.data; } }catch(_){}
+    if(txt) scHit(scCode(txt)); }
+  SC.raf=requestAnimationFrame(scLoop); }
+async function scHit(k){ const now=Date.now(); if(k===SC.last&&now-SC.lastAt<3000) return; SC.last=k; SC.lastAt=now; beep();
+  if(SC.mode==="open"){ stopScanner(); $("#scDlg").close(); show("aset"); asOpenCode(k); return; }
+  const a=(ASSETS||[]).find(x=>x.kode.toUpperCase()===k);
+  if(!a){ $("#scMsg").textContent=`⚠ ${k} tidak ada di inventaris`; return; }
+  if(SC.done.indexOf(k)>=0){ $("#scMsg").textContent=`${k} sudah dicek tadi`; return; }
+  $("#scMsg").textContent=`Mencatat ${k}…`;
+  try{ const r=await run("checkAsset",k,$("#scLok").value.trim(),$("#scKon").value); asReplace(r); SC.done.unshift(k);
+    $("#scDone").insertAdjacentHTML("afterbegin",`<div class="as"><span>✅</span><div class="ab"><h3><code>${esc(r.kode)}</code>${esc(r.nama)}</h3><p>${esc([r.pemegang,r.lokasi].filter(Boolean).join(" · "))}</p></div><div class="ar">${konPill(r.kondisi)}</div></div>`);
+    $("#scMsg").textContent=`✓ ${k} dicatat. Lanjut scan berikutnya.`; scCount(); }
+  catch(e){ $("#scMsg").textContent="Gagal: "+e.message; SC.last=""; } }
+function scCount(){ if(SC.mode!=="opname"||!ASSETS) return; const act=ASSETS.filter(a=>a.status!=="Dihapus / disposal"), today=iso(new Date()), done=act.filter(a=>String(a.dicek||"").slice(0,10)===today).length;
+  $("#scCnt").innerHTML=`Sudah dicek hari ini: <b>${done}</b> dari ${act.length} aset aktif`; }
+function stopScanner(){ cancelAnimationFrame(SC.raf); if(SC.stream){ SC.stream.getTracks().forEach(t=>t.stop()); SC.stream=null; } $("#scVid").srcObject=null; }
+$("#scClose").onclick=()=>{ stopScanner(); $("#scDlg").close(); };
+$("#scDlg").addEventListener("close",stopScanner);
+$("#scGo").onclick=()=>{ const k=scCode($("#scCode").value); if(!k) return; $("#scCode").value=""; SC.last=""; scHit(k); };
+$("#scCode").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#scGo").click(); } });
+$("#asScan").onclick=()=>openScanner("open"); $("#asOpname").onclick=()=>openScanner("opname");
+
+/* ---------- export / import Excel ---------- */
+const AS_COLS=[["Kode","kode"],["Nama","nama"],["Kategori","kategori"],["Merek / Model","merek"],["Serial Number","serial"],["Spesifikasi","spek"],["Pemegang","pemegang"],["Divisi","divisi"],["Lokasi","lokasi"],["Tgl Beli","tglBeli"],["Harga","harga"],["Garansi s/d","garansi"],["Kondisi","kondisi"],["Status","status"],["Catatan","catatan"]];
+function asSheet(X,rows){ const ws=X.utils.aoa_to_sheet(rows), hs={font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"0B6E78"}}}; rows[0].forEach((_,c)=>{ const a=X.utils.encode_cell({r:0,c}); if(ws[a]) ws[a].s=hs; });
+  ws["!cols"]=rows[0].map((h,c)=>({wch:Math.min(45,Math.max(10,...rows.slice(0,300).map(r=>String(r[c]==null?"":r[c]).length)))})); ws["!views"]=[{state:"frozen",ySplit:1}]; return ws; }
+$("#asExport").onclick=async()=>{ try{ const X=await loadXlsx(); if(!ASSETS) await loadAssets();
+    const rows=[AS_COLS.map(c=>c[0]).concat(["Terakhir Dicek","Link QR"])].concat(asFiltered().map(a=>AS_COLS.map(([,k])=>k==="harga"&&a.harga?Number(a.harga):(a[k]||"")).concat([a.dicek||"",asUrl(a.kode)])));
+    const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,asSheet(X,rows),"Aset IT"); X.writeFile(wb,`Inventaris-Aset-IT-${iso(new Date())}.xlsx`); toast(`✓ ${rows.length-1} aset diunduh`); }catch(e){ toast(e.message); } };
+$("#asTpl").onclick=async()=>{ try{ const X=await loadXlsx(); const rows=[AS_COLS.map(c=>c[0]),["","Laptop Lenovo ThinkPad E14","Laptop","Lenovo ThinkPad E14 Gen 4","PF3ABCDE","i5, RAM 16 GB, SSD 512 GB","Budi Santoso","HRD","Lt 2 – Ruang HRD","2025-01-15",12500000,"2028-01-15","Baik","Dipakai",""]];
+    const info=[["Petunjuk import aset"],["• Satu baris = satu aset. Hanya kolom Nama yang wajib."],["• Kode dikosongkan = dibuat otomatis (contoh IT-LPT-0001). Isi Kode bila aset sudah punya label/kode lama."],["• Kode yang sudah ada di aplikasi akan DIPERBARUI, bukan dibuat ganda."],["• Kategori: "+asCats().map(c=>c.nama).join(", ")],["• Kondisi: "+AS_KON.join(", ")+"  ·  Status: "+AS_STS.join(", ")],["• Tanggal ditulis 2025-01-15 atau format tanggal Excel."]];
+    const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,asSheet(X,rows),"Aset"); X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(info),"Petunjuk"); X.writeFile(wb,"Template-Import-Aset-IT.xlsx"); }catch(e){ toast(e.message); } };
+const AS_ALIAS={kode:"Kode","kode aset":"Kode","no aset":"Kode","no. aset":"Kode",nama:"Nama","nama aset":"Nama","nama barang":"Nama",barang:"Nama",kategori:"Kategori",jenis:"Kategori",merek:"Merek / Model",merk:"Merek / Model",model:"Merek / Model","merek / model":"Merek / Model","merk / model":"Merek / Model","merek/model":"Merek / Model",
+  "serial number":"Serial Number",serial:"Serial Number",sn:"Serial Number","s/n":"Serial Number",spesifikasi:"Spesifikasi",spek:"Spesifikasi",pemegang:"Pemegang",pengguna:"Pemegang",user:"Pemegang",divisi:"Divisi",departemen:"Divisi",lokasi:"Lokasi",ruang:"Lokasi",
+  "tgl beli":"Tgl Beli","tanggal beli":"Tgl Beli","tanggal pembelian":"Tgl Beli",harga:"Harga","harga beli":"Harga","garansi s/d":"Garansi s/d",garansi:"Garansi s/d",kondisi:"Kondisi",status:"Status",catatan:"Catatan",keterangan:"Catatan"};
+$("#asImport").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{ const X=await loadXlsx(), wb=X.read(await f.arrayBuffer(),{cellDates:true}), ws=wb.Sheets[wb.SheetNames[0]], raw=X.utils.sheet_to_json(ws,{defval:"",raw:true});
+    const list=raw.map(r=>{ const o={}; Object.keys(r).forEach(h=>{ const k=AS_ALIAS[String(h).trim().toLowerCase()]; if(!k) return; let v=r[h]; if(v instanceof Date) v=iso(v); o[k]=v==null?"":String(v).trim(); }); return o; }).filter(o=>o.Nama);
+    if(!list.length){ toast("Tidak ada baris dengan kolom Nama. Gunakan tombol Template."); return; }
+    if(!confirm(`Import ${list.length} aset dari ${f.name}?\n\nKode yang sudah ada akan diperbarui, sisanya ditambahkan sebagai aset baru.`)) return;
+    toast("Mengimpor…"); const r=await run("importAssets",list); ASSETS=r.assets; if(CACHE){ CACHE.assets=ASSETS; cacheSave(); } renderAssets();
+    toast(`✓ ${r.add} aset baru, ${r.upd} diperbarui${r.skip?`, ${r.skip} dilewati`:""}`); }
+  catch(err){ toast("Gagal import: "+err.message); } };
 
 /* ================= HALAMAN PUBLIK: lapor & cek ticket (tanpa login) ================= */
 const QS=new URLSearchParams(location.search), PUBMODE=QS.has("lapor")||QS.has("tiket");
