@@ -259,13 +259,18 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .tk h3{font-size:15.5px;margin:0}.tk p{margin:2px 0 0;font-size:13px;color:var(--muted)}.tk .tk-r{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}.tk .tk-r .pill{margin:0 0 4px}
 .pill.urg{background:var(--bad);color:#fff}.pill.hi{background:var(--bad-soft);color:var(--bad)}
 .tkdlg{max-width:720px}
-.ac-wrap{position:relative}.ac-wrap>label{display:block}.ac{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:4px;overflow:hidden}
+.ac-wrap{position:relative}.ac-hint{display:block;font-size:12px;color:var(--muted);min-height:16px;margin-top:3px}.ac-hint.ok{color:var(--ok)}#pfNama::-webkit-search-cancel-button{cursor:pointer}.ac-wrap>label{display:block}.ac{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:4px;overflow:hidden}
 .ac button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font:inherit;font-size:14.5px;cursor:pointer;color:var(--ink)}.ac button span{display:block;font-size:12px;color:var(--muted)}
 .ac button:hover,.ac button.on{background:var(--soft)}.emp-chip{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px}
 .emp-chip small{color:var(--muted)}.emp-chip a{font-size:13px;color:var(--accent);cursor:pointer;white-space:nowrap}
 dialog.setdlg.em-dlg{max-width:min(980px,calc(100vw - 24px));width:980px}.em-list{display:grid;gap:4px;max-height:52dvh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px}
 .em-r{display:grid;grid-template-columns:1.4fr 1fr 1.5fr 1fr auto auto;gap:6px;align-items:center}.em-r .in{padding:7px 9px;font-size:13.5px}.em-r small{grid-column:1/-1;color:var(--muted);font-size:11.5px;margin:-2px 0 4px 2px}
 .em-r.ch .in{border-color:var(--accent)}.em-r.off .in{opacity:.55}.em-r button{border:0;background:none;cursor:pointer;color:var(--bad);font-size:16px}.em-h{font-size:12px;color:var(--muted);font-weight:600}
+.em-auto{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px;background:var(--bg)}.em-auto summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}
+.em-auto[open] summary{margin-bottom:8px}.em-prev{font-size:13px;background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;line-height:1.6}.em-prev b{color:var(--accent)}
+.em-g{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--paper)}.em-g>summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;position:sticky;top:-6px;background:var(--paper);z-index:1;border-radius:8px}
+.em-g>summary b{font-size:14px}.em-gc{flex:1;font-size:12.5px;color:var(--muted)}.em-gc .ok{color:var(--ok)}.em-gc .bad{color:var(--bad)}.em-g[open]>summary{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.em-g .em-r{padding:0 8px}.em-g .em-h{padding-top:6px}.em-list{padding:6px}
 .em-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
 @media(max-width:640px){.em-r{grid-template-columns:1fr 1fr}.em-h{display:none}}
 .as-f{width:auto;max-width:190px}.as-row2{margin-top:8px;align-items:center}.as-row2 .as-grow{flex:1}.tk-row #asQ{flex:1;min-width:200px}.as-row2 .btn{padding:7px 11px;font-size:13.5px}
@@ -327,8 +332,8 @@ label.f.has-tr{position:relative}
     <div class="seg" id="pubSeg" role="tablist"><button class="on" data-pv="form">Lapor masalah</button><button data-pv="cek">Cek status ticket</button></div>
     <form class="card pub-form" id="pubForm" novalidate>
       <p class="hint" style="margin-top:0">Isi form ini bila ada kendala komputer, printer, internet, email, aplikasi, atau akun. Tim IT akan menindaklanjuti dan Anda mendapat kabar lewat email.</p>
-      <div class="row c2"><div class="f ac-wrap"><label for="pfNama">Nama lengkap *</label><input class="in" id="pfNama" maxlength="80" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-controls="pfAc" aria-expanded="false" placeholder="Ketik nama Anda…"><div class="ac" id="pfAc" role="listbox" hidden></div></div><label class="f">Divisi *<select class="in" id="pfDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="pfDiv" maxlength="80" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
-      <div class="row c2"><div class="f"><label for="pfEmail">Email kantor *</label><div class="emp-chip" id="pfEmChip" hidden></div><input class="in" id="pfEmail" type="email" maxlength="120" autocomplete="email" required></div><div class="f"><label for="pfTelp">No. HP / WA (opsional)</label><div class="emp-chip" id="pfWaChip" hidden></div><input class="in" id="pfTelp" type="tel" maxlength="30" autocomplete="tel"></div></div>
+      <div class="row c2"><label class="f">Divisi *<select class="in" id="pfDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="pfDiv" maxlength="80" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label><div class="f ac-wrap"><label for="pfNamaSel">Nama lengkap *</label><select class="in" id="pfNamaSel" disabled><option value="">— Pilih divisi dulu —</option></select><input class="in" id="pfNama" type="search" name="pf_emp_lookup" maxlength="80" autocomplete="off" data-lpignore="true" data-form-type="other" required role="combobox" aria-autocomplete="list" aria-controls="pfAc" aria-expanded="false" placeholder="Tulis nama lengkap Anda" hidden style="margin-top:6px"><div class="ac" id="pfAc" role="listbox" hidden></div><small class="ac-hint" id="pfAcHint"></small></div></div>
+      <div class="f"><label for="pfEmail">Email kantor *</label><div class="emp-chip" id="pfEmChip" hidden></div><input class="in" id="pfEmail" type="email" maxlength="120" autocomplete="email" required></div>
       <div class="row c2"><label class="f">Kategori masalah<select class="in" id="pfKat"></select></label>
         <div class="f"><span>Tingkat urgensi</span><div class="prio" id="pfPrio"></div></div></div>
       <label class="f">Judul singkat *<input class="in" id="pfJudul" maxlength="150" placeholder="Contoh: Printer lantai 2 tidak bisa mencetak" required></label>
@@ -339,6 +344,7 @@ label.f.has-tr{position:relative}
       <button class="btn primary pub-send" id="pfSend" type="submit">Kirim ticket</button>
     </form>
     <div class="card" id="pubDone" hidden></div>
+    <p class="hint" id="pubVer" style="text-align:center;font-size:11.5px;margin-top:14px">Versi form 11-12-2026</p>
     <div id="pubCek" hidden>
       <div class="card"><div class="row c2"><label class="f">No. ticket<input class="in" id="pcNo" placeholder="TK-2612-0001" autocomplete="off"></label><label class="f">Kode (ada di email)<input class="in" id="pcKode" autocomplete="off"></label></div>
         <button class="btn primary" id="pcGo" style="margin-top:10px">Cek status</button><p class="pub-err" id="pcErr"></p><div id="pcMine"></div></div>
@@ -609,6 +615,18 @@ label.f.has-tr{position:relative}
     <div class="tk-row"><input class="in" id="emQ" type="search" placeholder="Cari nama / divisi / email…" style="flex:1;min-width:180px"><select class="in" id="emDivF" style="width:auto"><option value="">Semua divisi</option></select>
       <button class="btn" id="emAdd">＋ Tambah</button><label class="btn">⬆ Import Excel<input type="file" hidden accept=".xlsx,.xls,.csv" id="emImp"></label><button class="btn" id="emExp">⬇ Excel</button></div>
     <p class="hint" style="margin:8px 0">Isi kolom Email dan WA, lalu klik Simpan. Import menerima file daftar karyawan (bentuk per departemen seperti LIST NAMA KARYAWAN) maupun tabel biasa dengan kolom NIK, Nama, Divisi, Jabatan, Email, No. WA.</p>
+    <details class="em-auto" id="emAuto"><summary>✉ Email otomatis dari nama karyawan</summary>
+      <div class="row c2"><label class="f">Format email<select class="in" id="emFmt">
+          <option value="{depan}">nama depan — heinsyen@</option><option value="{depan}.{belakang}">depan.belakang — heinsyen.awuy@</option>
+          <option value="{depan}{belakang}">depanbelakang — heinsyenawuy@</option><option value="{inisial}{belakang}">inisial + belakang — hawuy@</option>
+          <option value="{depan}.{inisial2}">depan.inisial belakang — heinsyen.a@</option><option value="custom">Format sendiri…</option></select></label>
+        <label class="f">Domain<input class="in" id="emDom" placeholder="woori-consulting.com"></label></div>
+      <label class="f" id="emFmtCL" hidden>Format sendiri<input class="in" id="emFmtC" placeholder="{depan}.{belakang}"><span class="hint">Kode yang bisa dipakai: {depan} {tengah} {belakang} {inisial} {inisial2} {nama}</span></label>
+      <div class="em-prev" id="emPrev"></div>
+      <label class="bk-auto"><input type="checkbox" id="emOver"> Timpa email yang sudah diisi</label>
+      <label class="bk-auto"><input type="checkbox" id="emKeep" checked> Pakai juga otomatis untuk karyawan baru (tambah / import berikutnya)</label>
+      <div class="tk-row" style="align-items:center"><button class="btn primary" id="emGen" type="button">Isi email otomatis</button><span class="hint" id="emGenInfo"></span></div>
+    </details>
     <div class="em-list" id="emList"></div>
     <datalist id="dlEmDiv"></datalist>
     <div class="em-foot"><span class="hint" id="emDirty"></span><button class="btn primary" id="emSave" disabled>Simpan perubahan</button></div>
@@ -1439,18 +1457,40 @@ $("#asImport").onchange=async e=>{ const f=e.target.files[0]; e.target.value="";
 
 /* ================= HALAMAN PUBLIK: lapor & cek ticket (tanpa login) ================= */
 const QS=new URLSearchParams(location.search), PUBMODE=QS.has("lapor")||QS.has("tiket");
-let PF_PH=[], PF_T0=Date.now(), PF_PRIO="Normal", PF_EMP=null, PUB_EMP_ON=true, PF_AC=[], PF_ACI=-1, PF_ACT=null, PF_ACSEQ=0;
+let PF_LAST=null, PF_PH=[], PF_T0=Date.now(), PF_PRIO="Normal", PF_EMP=null, PUB_EMP_ON=true, PF_AC=[], PF_ACI=-1, PF_ACT=null, PF_ACSEQ=0;
+/* dropdown nama per divisi */
+const PF_DIVCACHE={};
+function pfNameMode(manual){ const sel=$("#pfNamaSel"), inp=$("#pfNama"); inp.hidden=!manual&&PUB_EMP_ON; if(manual){ sel.value="__other"; } if(!inp.hidden&&manual) inp.focus(); }
+async function pfLoadNames(div,pickK){ const sel=$("#pfNamaSel"); pfClearEmp(); $("#pfAcHint").textContent="";
+  if(!PUB_EMP_ON){ sel.hidden=true; $("#pfNama").hidden=false; return; }
+  if(!div){ sel.disabled=true; sel.innerHTML='<option value="">— Pilih divisi dulu —</option>'; $("#pfNama").hidden=true; return; }
+  sel.disabled=true; sel.innerHTML='<option value="">Memuat nama…</option>';
+  let list=PF_DIVCACHE[div]; if(!list){ try{ list=PF_DIVCACHE[div]=await call("employeesByDiv",[div]); }catch(_){ list=[]; } }
+  if($("#pfDiv").value!==div) return;
+  sel.innerHTML=(list.length?'<option value="">— Pilih nama Anda —</option>':'<option value="">(belum ada data nama di divisi ini)</option>')+list.map((e,i)=>`<option value="${i}">${esc(e.nama)}</option>`).join("")+'<option value="__other">Nama saya tidak ada di daftar…</option>';
+  sel.disabled=false; sel._list=list; $("#pfNama").hidden=true; $("#pfNama").value="";
+  if(pickK){ const i=list.findIndex(e=>e.k===pickK); if(i>=0){ sel.value=String(i); pfSetEmp(list[i]); } }
+  else if(!list.length){ pfNameMode(true); } }
+$("#pfNamaSel").addEventListener("change",()=>{ const sel=$("#pfNamaSel"), v=sel.value;
+  if(v==="__other"){ pfClearEmp(); $("#pfNama").value=""; $("#pfNama").hidden=false; $("#pfNama").focus(); $("#pfAcHint").textContent="Tulis nama lengkap, lalu isi email secara manual."; return; }
+  $("#pfNama").hidden=true; if(v===""){ pfClearEmp(); $("#pfNama").value=""; return; } pfSetEmp(sel._list[+v]); });
+$("#pfDivSel").addEventListener("change",()=>setTimeout(()=>pfLoadNames($("#pfDiv").value),0));   // tunggu divPicker memperbarui nilai divisi
+$("#pfDiv").addEventListener("change",()=>{ pfLoadNames($("#pfDiv").value); });
 /* isi otomatis dari data karyawan: ketik nama → pilih → divisi & email terisi (email disamarkan, diisi lengkap oleh server) */
-function pfSetEmp(e){ PF_EMP=e; $("#pfNama").value=e.nama; if(e.divisi) $("#pfDivSel")._set(e.divisi);
+function pfSetEmp(e){ PF_EMP=e; $("#pfNama").value=e.nama; const h=$("#pfAcHint"); if(h){ h.textContent="✓ Data karyawan ditemukan"; h.className="ac-hint ok"; } if(e.divisi) $("#pfDivSel")._set(e.divisi);
   const chip=(id,inp,val,label)=>{ if(val){ $(id).hidden=false; $(id).innerHTML=`<span>${esc(val)} <small>· ${label}</small></span><a data-ganti="${inp}">Ganti</a>`; $(inp).hidden=true; $(inp).value=""; } else { $(id).hidden=true; $(inp).hidden=false; } };
-  chip("#pfEmChip","#pfEmail",e.email,"dari data karyawan"); chip("#pfWaChip","#pfTelp",e.wa,"dari data karyawan"); }
-function pfClearEmp(){ if(!PF_EMP) return; PF_EMP=null; ["#pfEmChip","#pfWaChip"].forEach(x=>$(x).hidden=true); ["#pfEmail","#pfTelp"].forEach(x=>$(x).hidden=false); }
+  chip("#pfEmChip","#pfEmail",e.email,"dari data karyawan"); }
+function pfClearEmp(){ if(!PF_EMP) return; PF_EMP=null; $("#pfAcHint").textContent=""; $("#pfEmChip").hidden=true; $("#pfEmail").hidden=false; }
 function pfAcClose(){ $("#pfAc").hidden=true; $("#pfNama").setAttribute("aria-expanded","false"); PF_ACI=-1; }
 function pfAcRender(){ const a=$("#pfAc"); if(!PF_AC.length){ pfAcClose(); return; }
   a.innerHTML=PF_AC.map((e,i)=>`<button type="button" role="option" class="${i===PF_ACI?"on":""}" data-aci="${i}">${esc(e.nama)}<span>${esc(e.divisi||"")}</span></button>`).join(""); a.hidden=false; $("#pfNama").setAttribute("aria-expanded","true"); }
-$("#pfNama").addEventListener("input",()=>{ const q=$("#pfNama").value.trim(); if(PF_EMP&&q!==PF_EMP.nama) pfClearEmp();
-  clearTimeout(PF_ACT); if(!PUB_EMP_ON||q.length<2){ PF_AC=[]; pfAcClose(); return; }
-  PF_ACT=setTimeout(async()=>{ const seq=++PF_ACSEQ; try{ const r=await call("searchEmployees",[q]); if(seq!==PF_ACSEQ) return; PF_AC=r||[]; PF_ACI=-1; pfAcRender(); }catch(_){ } },220); });
+$("#pfNama").addEventListener("input",()=>{ const q=$("#pfNama").value.trim(), h=$("#pfAcHint"); if(PF_EMP&&q!==PF_EMP.nama) pfClearEmp();
+  clearTimeout(PF_ACT); h.className="ac-hint"; if(!PUB_EMP_ON||q.length<2){ PF_AC=[]; pfAcClose(); h.textContent=""; return; }
+  h.textContent="Mencari di data karyawan…";
+  PF_ACT=setTimeout(async()=>{ const seq=++PF_ACSEQ; try{ const r=await call("searchEmployees",[q]); if(seq!==PF_ACSEQ) return; PF_AC=r||[]; PF_ACI=-1; pfAcRender();
+      h.textContent=PF_AC.length?"Pilih nama Anda dari daftar":"Nama tidak ada di data karyawan. Lanjutkan isi divisi & email secara manual."; }
+    catch(_){ if(seq===PF_ACSEQ) h.textContent=""; } },220); });
+$("#pfNama").addEventListener("focus",()=>{ if(PF_AC.length&&!PF_EMP) pfAcRender(); });
 $("#pfNama").addEventListener("keydown",e=>{ if($("#pfAc").hidden) return;
   if(e.key==="ArrowDown"){ e.preventDefault(); PF_ACI=Math.min(PF_AC.length-1,PF_ACI+1); pfAcRender(); }
   else if(e.key==="ArrowUp"){ e.preventDefault(); PF_ACI=Math.max(0,PF_ACI-1); pfAcRender(); }
@@ -1464,11 +1504,12 @@ function pubView(v){ $("#pubSeg").querySelectorAll("button").forEach(b=>b.classL
   if(v==="cek"){ const m=pubMine(); $("#pcMine").innerHTML=m.length?`<div class="pc-mine"><span class="hint">Ticket yang pernah Anda kirim dari perangkat ini:</span>${m.map(x=>`<button class="btn" data-mine="${esc(x.no)}|${esc(x.kode)}">${esc(x.no)} · ${esc(x.judul)}</button>`).join("")}</div>`:""; } }
 async function pubInit(){ document.body.classList.add("pubmode"); ["#loading","#login","#actions"].forEach(x=>{ const e=$(x); if(e) e.hidden=true; });
   document.querySelector("header.top").hidden=true; document.querySelector("main").hidden=true; $("#pub").hidden=false; document.title="Helpdesk IT – Lapor Masalah";
-  let last={}; try{ last=JSON.parse(localStorage.getItem("lhit-pub")||"{}"); $("#pfNama").value=last.nama||""; $("#pfEmail").value=last.email||""; $("#pfTelp").value=last.telp||""; }catch(e){}
-  divPicker("#pfDivSel","#pfDiv",null,last.divisi); if(last.emp&&last.emp.k) pfSetEmp(last.emp);
+  let last={}; try{ last=JSON.parse(localStorage.getItem("lhit-pub")||"{}"); $("#pfNama").value=last.nama||""; $("#pfEmail").value=last.email||""; }catch(e){}
+  divPicker("#pfDivSel","#pfDiv",null,last.divisi); PF_LAST=last;
   $("#pfPrio").innerHTML=["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("");
   $("#pfKat").innerHTML=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"].map(c=>`<option>${esc(c)}</option>`).join("");
-  call("ticketMeta",[]).then(m=>{ if(m.company) $("#pubCo").textContent=m.company; PUB_EMP_ON=!!m.emp; if(m.divs&&m.divs.length){ const cur=$("#pfDiv").value; divPicker("#pfDivSel","#pfDiv",m.divs,cur); } if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
+  call("ticketMeta",[]).then(m=>{ if(m.company) $("#pubCo").textContent=m.company; PUB_EMP_ON=!!m.emp; if(m.divs&&m.divs.length){ const cur=$("#pfDiv").value; divPicker("#pfDivSel","#pfDiv",m.divs,cur); }
+    if(PUB_EMP_ON) pfLoadNames($("#pfDiv").value,PF_LAST&&PF_LAST.emp&&PF_LAST.emp.k); else { $("#pfNamaSel").hidden=true; $("#pfNama").hidden=false; if(PF_LAST&&PF_LAST.nama) $("#pfNama").value=PF_LAST.nama; } if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
   if(QS.get("tiket")){ pubView("cek"); $("#pcNo").value=QS.get("tiket"); $("#pcKode").value=QS.get("kode")||""; if(QS.get("kode")) pubCheck(); } else pubView("form"); }
 $("#pubSeg").onclick=e=>{ const b=e.target.closest("[data-pv]"); if(b) pubView(b.dataset.pv); };
 $("#pfPrio").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; PF_PRIO=b.dataset.p; $("#pfPrio").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
@@ -1477,9 +1518,9 @@ $("#pfFile").onchange=async e=>{ const fs=[...e.target.files].slice(0,3-PF_PH.le
   for(const f of fs){ if(!/^image\//.test(f.type)) continue; try{ PF_PH.push(await shrinkImage(f)); }catch(_){ } } pfPhRender(); };
 $("#pfPh").onclick=e=>{ const b=e.target.closest("[data-phx]"); if(b){ PF_PH.splice(+b.dataset.phx,1); pfPhRender(); } };
 $("#pubForm").onsubmit=async e=>{ e.preventDefault(); const v=id=>$(id).value.trim(), err=$("#pfErr"); err.textContent="";
-  const t={nama:v("#pfNama"),divisi:v("#pfDiv"),email:v("#pfEmail"),telp:v("#pfTelp"),kategori:$("#pfKat").value,prioritas:PF_PRIO,judul:v("#pfJudul"),deskripsi:v("#pfDesk"),website:$("#pfWeb").value,ms:Date.now()-PF_T0,photos:PF_PH};
-  if(!t.nama||!t.divisi||!t.judul||!t.deskripsi){ err.textContent=!t.divisi?"Pilih divisi Anda":"Lengkapi kolom yang bertanda *"; return; }
-  t.emp=PF_EMP?PF_EMP.k:""; if(PF_EMP&&PF_EMP.email&&!$("#pfEmChip").hidden) t.email=""; if(PF_EMP&&PF_EMP.wa&&!$("#pfWaChip").hidden) t.telp="";
+  const t={nama:v("#pfNama"),divisi:v("#pfDiv"),email:v("#pfEmail"),telp:"",kategori:$("#pfKat").value,prioritas:PF_PRIO,judul:v("#pfJudul"),deskripsi:v("#pfDesk"),website:$("#pfWeb").value,ms:Date.now()-PF_T0,photos:PF_PH};
+  if(!t.nama||!t.divisi||!t.judul||!t.deskripsi){ err.textContent=!t.divisi?"Pilih divisi Anda":!t.nama?"Pilih nama Anda":"Lengkapi kolom yang bertanda *"; return; }
+  t.emp=PF_EMP?PF_EMP.k:""; if(PF_EMP&&PF_EMP.email&&!$("#pfEmChip").hidden) t.email="";
   if(!t.email&&!(PF_EMP&&PF_EMP.email&&!$("#pfEmChip").hidden)){ err.textContent="Isi email kantor"; return; }
   if(t.email&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(t.email)){ err.textContent="Format email belum benar"; return; }
   const b=$("#pfSend"); b.disabled=true; b.textContent="Mengirim…";
@@ -1513,32 +1554,67 @@ function empLoad(){ if(EMP_P) return EMP_P; return EMP_P=run("listEmployees").th
 async function empEnsure(){ if(EMPS) return EMPS; try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.emps){ EMPS=CACHE.emps; empLoad().catch(()=>{}); return EMPS; } }catch(_){} try{ return await empLoad(); }catch(_){ EMPS=[]; return EMPS; } }
 async function emStat(){ try{ const l=await empLoad(); const a=l.filter(e=>e.aktif); $("#emStat").textContent=`${a.length} karyawan aktif · ${a.filter(e=>e.email).length} sudah ada email · ${a.filter(e=>e.wa).length} ada WA`; }
   catch(e){ $("#emStat").textContent=/tidak dikenal: listEmployees/i.test(e.message)?"Fitur ini belum aktif di server. Perbarui Code.gs (Versi baru).":"Gagal memuat: "+e.message; } }
-let EM=[], EM_SEQ=0;
-const emDirtyN=()=>EM.filter(x=>x.ch||x.del||x.baru).length;
+let EM=[], EM_SEQ=0; const EM_OPEN=new Set();
+const emDirtyN=()=>EM.filter(x=>x.ch||x.del||x.baru).length+(EM_OPT?1:0);
 function emDivs(){ const d=new Set(((INIT&&INIT.settings&&INIT.settings.divisions)||DIV_DEF).concat(EM.map(x=>x.divisi).filter(Boolean))); return [...d]; }
 function emRender(){ const q=$("#emQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean), dv=$("#emDivF").value, divs=emDivs();
   $("#dlEmDiv").innerHTML=divs.map(d=>`<option value="${esc(d)}">`).join(""); const cur=$("#emDivF").value;
   $("#emDivF").innerHTML='<option value="">Semua divisi</option>'+divs.map(d=>`<option>${esc(d)}</option>`).join(""); $("#emDivF").value=cur;
   const L=EM.filter(x=>!x.del&&(!dv||x.divisi===dv)&&q.every(w=>[x.nama,x.divisi,x.email,x.nik,x.jabatan].join(" ").toLowerCase().indexOf(w)>=0));
-  $("#emList").innerHTML=`<div class="em-r em-h"><span>Nama</span><span>Divisi</span><span>Email</span><span>No. WA</span><span>Aktif</span><span></span></div>`+
-    L.map(x=>`<div class="em-r${x.ch||x.baru?" ch":""}${x.aktif?"":" off"}" data-i="${x.i}"><input class="in" data-f="nama" value="${esc(x.nama||"")}" placeholder="Nama"><input class="in" data-f="divisi" list="dlEmDiv" value="${esc(x.divisi||"")}" placeholder="Divisi">
+  const row=x=>`<div class="em-r${x.ch||x.baru?" ch":""}${x.aktif?"":" off"}" data-i="${x.i}"><input class="in" data-f="nama" value="${esc(x.nama||"")}" placeholder="Nama"><input class="in" data-f="divisi" list="dlEmDiv" value="${esc(x.divisi||"")}" placeholder="Divisi">
       <input class="in" data-f="email" type="email" value="${esc(x.email||"")}" placeholder="nama@woori-consulting.com"><input class="in" data-f="wa" type="tel" value="${esc(x.wa||"")}" placeholder="08…">
-      <input type="checkbox" data-f="aktif" ${x.aktif?"checked":""} title="Aktif" style="width:18px;height:18px"><button type="button" data-del="${x.i}" title="Hapus">🗑</button>${x.nik||x.jabatan?`<small>${esc([x.nik,x.jabatan].filter(Boolean).join(" · "))}</small>`:""}</div>`).join("");
+      <input type="checkbox" data-f="aktif" ${x.aktif?"checked":""} title="Aktif" style="width:18px;height:18px"><button type="button" data-del="${x.i}" title="Hapus">🗑</button>${x.nik||x.jabatan?`<small>${esc([x.nik,x.jabatan].filter(Boolean).join(" · "))}</small>`:""}</div>`;
+  const groups=new Map(); L.forEach(x=>{ const g=x.divisi||"(Belum ada divisi)"; if(!groups.has(g)) groups.set(g,[]); groups.get(g).push(x); });
+  const order=[...divs.filter(d=>groups.has(d)),...[...groups.keys()].filter(g=>divs.indexOf(g)<0)];
+  const head=`<div class="em-r em-h"><span>Nama</span><span>Divisi</span><span>Email</span><span>No. WA</span><span>Aktif</span><span></span></div>`;
+  $("#emList").innerHTML=order.length?order.map(g=>{ const xs=groups.get(g), ne=xs.filter(x=>x.email).length, open=q.length||dv||order.length===1||EM_OPEN.has(g);
+    return `<details class="em-g" data-g="${esc(g)}"${open?" open":""}><summary><b>${esc(g)}</b><span class="em-gc">${xs.length} karyawan · <span class="${ne===xs.length?"ok":ne?"":"bad"}">${ne}/${xs.length} email</span></span>
+      <button type="button" class="btn sm" data-gendiv="${esc(g)}">✉ Isi email divisi ini</button></summary>${head}${xs.map(row).join("")}</details>`; }).join(""):'<p class="hint">Tidak ada karyawan yang cocok.</p>';
   const n=emDirtyN(); $("#emSave").disabled=!n; $("#emDirty").textContent=n?n+" perubahan belum disimpan":""; $("#emSub").textContent=EM.filter(x=>!x.del).length+" karyawan · tampil "+L.length; }
 function emSet(l){ EM=(l||[]).map(e=>Object.assign({i:++EM_SEQ},e)); emRender(); }
-$("#emOpen").onclick=async()=>{ const d=$("#emDlg"); $("#emList").innerHTML='<p class="hint">Memuat…</p>'; if(!d.open) d.showModal(); try{ emSet(await empLoad()); }catch(e){ $("#emList").innerHTML=`<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; } };
+/* email otomatis dari nama (logika sama dengan server: empGenEmail_) */
+let EM_OPT=null;
+function genEmail(nama,fmt,domain,used){ let nm=String(nama||"").split(",")[0].replace(/\([^)]*\)/g," ").trim(); for(let i=0;i<3;i++) nm=nm.replace(/^(mr|mrs|ms|miss|bpk|bapak|ibu|pak|bu|dr|drs|dra|ir|h|hj|prof)(\.\s*|\s+)/i,"");
+  const parts=nm.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z\s]/g," ").split(/\s+/).filter(Boolean);
+  if(!parts.length||!fmt||!domain) return ""; const tok={depan:parts[0],belakang:parts.length>1?parts[parts.length-1]:"",tengah:parts.slice(1,-1).join(""),inisial:parts[0][0],inisial2:parts.length>1?parts[parts.length-1][0]:"",nama:parts.join("")};
+  let local=String(fmt).toLowerCase().replace(/\{(depan|belakang|tengah|inisial2|inisial|nama)\}/g,(m,k)=>tok[k]).replace(/[^a-z0-9._-]/g,"").replace(/([._-])\1+/g,"$1").replace(/^[._-]+|[._-]+$/g,"");
+  if(!local) return ""; let e=local+"@"+domain, n=2; while(used&&used[e]) e=local+(n++)+"@"+domain; if(used) used[e]=1; return e; }
+const emFmtVal=()=>$("#emFmt").value==="custom"?$("#emFmtC").value.trim():$("#emFmt").value;
+const emDomVal=()=>$("#emDom").value.trim().replace(/^@/,"");
+function emVisible(){ const q=$("#emQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean), dv=$("#emDivF").value;
+  return EM.filter(x=>!x.del&&x.nama&&(!dv||x.divisi===dv)&&q.every(w=>[x.nama,x.divisi,x.email,x.nik,x.jabatan].join(" ").toLowerCase().indexOf(w)>=0)); }
+function emPrev(){ $("#emFmtCL").hidden=$("#emFmt").value!=="custom"; const f=emFmtVal(), d=emDomVal(), sample=emVisible().slice(0,4);
+  const n=emVisible().filter(x=>$("#emOver").checked||!x.email).length;
+  $("#emPrev").innerHTML=!f||!d?"Pilih format dan isi domain.":"Contoh: "+sample.map(x=>`${esc(x.nama)} → <b>${esc(genEmail(x.nama,f,d,null))}</b>`).join("<br>");
+  $("#emGen").textContent=`Isi email otomatis (${n} karyawan${$("#emQ").value||$("#emDivF").value?" yang tampil":""})`; $("#emGen").disabled=!n||!f||!d; }
+function emOptInit(){ const s=(INIT&&INIT.settings)||{}, f=s.empEmailFmt||"{depan}", d=s.empEmailDomain||"woori-consulting.com";
+  const known=[...$("#emFmt").options].some(o=>o.value===f); $("#emFmt").value=known?f:"custom"; $("#emFmtC").value=known?"":f; $("#emDom").value=d; $("#emKeep").checked=true; EM_OPT=null; emPrev(); }
+const emOptTouch=()=>{ EM_OPT={fmt:$("#emKeep").checked?emFmtVal():"",domain:emDomVal()}; emPrev(); const n=emDirtyN(); $("#emSave").disabled=!n; $("#emDirty").textContent=n?n+" perubahan belum disimpan":""; };
+["#emFmt","#emOver","#emKeep"].forEach(id=>$(id).addEventListener("change",emOptTouch)); ["#emFmtC","#emDom"].forEach(id=>$(id).addEventListener("input",emOptTouch));
+function emGenFor(pick,label){ const f=emFmtVal(), d=emDomVal(), over=$("#emOver").checked, used={};
+  if(!f||!d){ $("#emAuto").open=true; toast("Atur dulu format & domain di bagian Email otomatis"); return; }
+  EM.forEach(x=>{ if(!x.del&&x.email&&!(over&&pick(x))) used[x.email.toLowerCase()]=1; });
+  let n=0; EM.filter(x=>!x.del&&x.nama&&pick(x)).forEach(x=>{ if(x.email&&!over) return; const e=genEmail(x.nama,f,d,used); if(e&&e!==x.email){ x.email=e; x.ch=true; n++; } });
+  EM_OPT={fmt:$("#emKeep").checked?f:"",domain:d}; emRender(); emPrev();
+  const msg=n?`${n} email terisi${label?" untuk "+label:""}. Periksa lalu klik Simpan perubahan.`:"Tidak ada email yang berubah"+(label?" di "+label:"")+" (yang sudah terisi tidak ditimpa).";
+  $("#emGenInfo").textContent=msg; toast(msg); }
+$("#emGen").onclick=()=>{ const vis=new Set(emVisible()); emGenFor(x=>vis.has(x),""); };
+$("#emOpen").onclick=async()=>{ const d=$("#emDlg"); $("#emList").innerHTML='<p class="hint">Memuat…</p>'; $("#emGenInfo").textContent=""; if(!d.open) d.showModal(); try{ emSet(await empLoad()); emOptInit(); }catch(e){ $("#emList").innerHTML=`<p class="hint" style="color:var(--bad)">${esc(e.message)}</p>`; } };
 $("#emClose").onclick=()=>{ if(emDirtyN()&&!confirm("Ada perubahan yang belum disimpan. Tutup tanpa menyimpan?")) return; $("#emDlg").close(); };
-$("#emQ").addEventListener("input",emRender); $("#emDivF").onchange=emRender;
+$("#emQ").addEventListener("input",()=>{ emRender(); emPrev(); }); $("#emDivF").onchange=()=>{ emRender(); emPrev(); };
 $("#emList").addEventListener("input",e=>{ const r=e.target.closest("[data-i]"), f=e.target.dataset.f; if(!r||!f) return; const x=EM.find(y=>y.i===+r.dataset.i);
   x[f]=f==="aktif"?e.target.checked:e.target.value; x.ch=true; r.classList.add("ch"); r.classList.toggle("off",!x.aktif); const n=emDirtyN(); $("#emSave").disabled=!n; $("#emDirty").textContent=n+" perubahan belum disimpan"; });
 $("#emList").addEventListener("change",e=>{ if(e.target.dataset.f==="aktif") e.target.dispatchEvent(new Event("input",{bubbles:true})); });
-$("#emList").addEventListener("click",e=>{ const b=e.target.closest("[data-del]"); if(!b) return; const x=EM.find(y=>y.i===+b.dataset.del); if(!confirm(`Hapus ${x.nama||"baris ini"} dari data karyawan?`)) return; if(x.baru) EM=EM.filter(y=>y!==x); else x.del=true; emRender(); });
+$("#emList").addEventListener("toggle",e=>{ const d=e.target.closest&&e.target.closest("details.em-g"); if(!d) return; if($("#emQ").value||$("#emDivF").value) return; d.open?EM_OPEN.add(d.dataset.g):EM_OPEN.delete(d.dataset.g); },true);
+$("#emList").addEventListener("click",e=>{ const gd=e.target.closest("[data-gendiv]"); if(gd){ e.preventDefault(); e.stopPropagation(); EM_OPEN.add(gd.dataset.gendiv); emGenFor(x=>(x.divisi||"(Belum ada divisi)")===gd.dataset.gendiv,gd.dataset.gendiv); return; }
+  const b=e.target.closest("[data-del]"); if(!b) return; const x=EM.find(y=>y.i===+b.dataset.del); if(!confirm(`Hapus ${x.nama||"baris ini"} dari data karyawan?`)) return; if(x.baru) EM=EM.filter(y=>y!==x); else x.del=true; emRender(); });
 $("#emAdd").onclick=()=>{ $("#emQ").value=""; $("#emDivF").value=""; EM.unshift({i:++EM_SEQ,nama:"",divisi:"",email:"",wa:"",aktif:true,baru:true}); emRender(); const f=$("#emList").querySelector('[data-f="nama"]'); if(f) f.focus(); };
-async function emSubmit(list,msg){ const r=await run("saveEmployees",list); EMPS=r.list; if(CACHE){ CACHE.emps=EMPS; cacheSave(); } emSet(EMPS); emStat(); toast(msg(r)); }
+async function emSubmit(list,msg){ const r=await run("saveEmployees",list,EM_OPT); if(EM_OPT&&INIT&&INIT.settings){ INIT.settings.empEmailFmt=r.fmt; INIT.settings.empEmailDomain=r.domain; } EM_OPT=null; EMPS=r.list; if(CACHE){ CACHE.emps=EMPS; cacheSave(); } emSet(EMPS); emStat(); toast(msg(r)); }
 $("#emSave").onclick=async()=>{ const list=EM.filter(x=>x.del&&!x.baru).map(x=>({k:x.k,hapus:true})).concat(EM.filter(x=>!x.del&&(x.ch||x.baru)&&String(x.nama||"").trim()).map(x=>({k:x.baru?"":x.k,nik:x.nik||"",nama:x.nama,divisi:x.divisi,jabatan:x.jabatan||"",email:x.email,wa:x.wa,aktif:x.aktif})));
   const badE=list.find(x=>x.email&&!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x.email)); if(badE){ toast("Format email belum benar: "+badE.email); return; }
+  if(EM_OPT&&EM_OPT.fmt&&!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(EM_OPT.domain)){ toast("Domain email belum benar"); return; }
   const b=$("#emSave"); b.disabled=true; b.textContent="Menyimpan…";
-  try{ await emSubmit(list,r=>`✓ Tersimpan: ${r.add} baru, ${r.upd} diubah, ${r.del} dihapus`); }catch(e){ toast("Gagal: "+e.message); } b.textContent="Simpan perubahan"; b.disabled=!emDirtyN(); };
+  try{ await emSubmit(list,r=>`✓ Tersimpan: ${r.add} baru, ${r.upd} diubah, ${r.del} dihapus`+(r.auto?`, ${r.auto} email otomatis`:"")); }catch(e){ toast("Gagal: "+e.message); } b.textContent="Simpan perubahan"; b.disabled=!emDirtyN(); };
 /* import: bentuk per departemen (baris judul departemen, lalu NO / NIK / NAMA PEGAWAI / JABATAN) atau tabel biasa */
 const EM_SEC={DIREKTUR:"DIRECTOR",DIRECTOR:"DIRECTOR","WOORI SUKSES BERSAMA (CAFÉ)":"CAFÉ","WOORI SUKSES BERSAMA (CAFE)":"CAFÉ","WOORI CONSULTING (MAGANG)":"MAGANG"};
 function emParse(rows){ const hi=rows.findIndex(r=>r.some(c=>/^nama/i.test(String(c).trim()))); if(hi<0) return [];
@@ -1554,7 +1630,7 @@ $("#emImp").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if
     if(!list.length){ toast("Kolom Nama tidak ditemukan di file ini"); return; }
     const per={}; list.forEach(x=>per[x.divisi||"-"]=(per[x.divisi||"-"]||0)+1);
     if(!confirm(`Import ${list.length} karyawan dari ${f.name}?\n\n${Object.entries(per).map(([k,n])=>k+": "+n).join("\n")}\n\nNama/NIK yang sudah ada diperbarui (email & WA yang sudah diisi tetap), sisanya ditambahkan.`)) return;
-    await emSubmit(list,r=>`✓ Import: ${r.add} baru, ${r.upd} diperbarui`); }catch(err){ toast("Gagal import: "+err.message); } };
+    await emSubmit(list,r=>`✓ Import: ${r.add} baru, ${r.upd} diperbarui`+(r.auto?`, ${r.auto} email otomatis`:"")); }catch(err){ toast("Gagal import: "+err.message); } };
 $("#emExp").onclick=async()=>{ try{ const X=await loadXlsx(), rows=[["NIK","Nama","Divisi","Jabatan","Email","No. WA","Aktif"]].concat(EM.filter(x=>!x.del).map(x=>[x.nik||"",x.nama,x.divisi||"",x.jabatan||"",x.email||"",x.wa||"",x.aktif?"Ya":"Tidak"]));
     const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,asSheet(X,rows),"Karyawan"); X.writeFile(wb,`Data-Karyawan-${iso(new Date())}.xlsx`); }catch(e){ toast(e.message); } };
 
