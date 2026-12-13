@@ -259,7 +259,7 @@ body.syncing .brand .mark::after{content:"";position:absolute;right:-3px;top:-3p
 .tk h3{font-size:15.5px;margin:0}.tk p{margin:2px 0 0;font-size:13px;color:var(--muted)}.tk .tk-r{text-align:right;font-size:12.5px;color:var(--muted);white-space:nowrap}.tk .tk-r .pill{margin:0 0 4px}
 .pill.urg{background:var(--bad);color:#fff}.pill.hi{background:var(--bad-soft);color:var(--bad)}
 .tkdlg{max-width:720px}
-.ac-wrap{position:relative}.ac-hint{display:block;font-size:12px;color:var(--muted);min-height:16px;margin-top:3px}.ac-hint.ok{color:var(--ok)}#pfNama::-webkit-search-cancel-button{cursor:pointer}.ac-wrap>label{display:block}.ac{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:4px;overflow:hidden}
+.ac-wrap{position:relative}.ac-hint{display:block;font-size:12px;color:var(--muted);min-height:16px;margin-top:3px}.ac-hint.ok{color:var(--ok)}#pfNama::-webkit-search-cancel-button{cursor:pointer}.ac-wrap>label{display:block}.ac{max-height:320px;overflow-y:auto;position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);margin-top:4px;overflow:hidden}
 .ac button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font:inherit;font-size:14.5px;cursor:pointer;color:var(--ink)}.ac button span{display:block;font-size:12px;color:var(--muted)}
 .ac button:hover,.ac button.on{background:var(--soft)}.emp-chip{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px}
 .emp-chip small{color:var(--muted)}.emp-chip a{font-size:13px;color:var(--accent);cursor:pointer;white-space:nowrap}
@@ -332,7 +332,7 @@ label.f.has-tr{position:relative}
     <div class="seg" id="pubSeg" role="tablist"><button class="on" data-pv="form">Lapor masalah</button><button data-pv="cek">Cek status ticket</button></div>
     <form class="card pub-form" id="pubForm" novalidate>
       <p class="hint" style="margin-top:0">Isi form ini bila ada kendala komputer, printer, internet, email, aplikasi, atau akun. Tim IT akan menindaklanjuti dan Anda mendapat kabar lewat email.</p>
-      <div class="row c2"><label class="f">Divisi *<select class="in" id="pfDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="pfDiv" maxlength="80" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label><div class="f ac-wrap"><label for="pfNamaSel">Nama lengkap *</label><select class="in" id="pfNamaSel" disabled><option value="">— Pilih divisi dulu —</option></select><input class="in" id="pfNama" type="search" name="pf_emp_lookup" maxlength="80" autocomplete="off" data-lpignore="true" data-form-type="other" required role="combobox" aria-autocomplete="list" aria-controls="pfAc" aria-expanded="false" placeholder="Tulis nama lengkap Anda" hidden style="margin-top:6px"><div class="ac" id="pfAc" role="listbox" hidden></div><small class="ac-hint" id="pfAcHint"></small></div></div>
+      <div class="row c2"><div class="f ac-wrap"><label for="pfNama">Nama lengkap *</label><input class="in" id="pfNama" type="search" name="pf_emp_lookup" maxlength="80" autocomplete="off" data-lpignore="true" data-form-type="other" required role="combobox" aria-autocomplete="list" aria-controls="pfAc" aria-expanded="false" placeholder="Ketik nama Anda, lalu pilih"><div class="ac" id="pfAc" role="listbox" hidden></div><small class="ac-hint" id="pfAcHint"></small></div><label class="f">Divisi *<select class="in" id="pfDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="pfDiv" maxlength="80" placeholder="Tulis nama divisi" hidden style="margin-top:6px"><small class="ac-hint" id="pfDivHint"></small></label></div>
       <div class="f"><label for="pfEmail">Email kantor *</label><div class="emp-chip" id="pfEmChip" hidden></div><input class="in" id="pfEmail" type="email" maxlength="120" autocomplete="email" required></div>
       <div class="row c2"><label class="f">Kategori masalah<select class="in" id="pfKat"></select></label>
         <div class="f"><span>Tingkat urgensi</span><div class="prio" id="pfPrio"></div></div></div>
@@ -344,7 +344,7 @@ label.f.has-tr{position:relative}
       <button class="btn primary pub-send" id="pfSend" type="submit">Kirim ticket</button>
     </form>
     <div class="card" id="pubDone" hidden></div>
-    <p class="hint" id="pubVer" style="text-align:center;font-size:11.5px;margin-top:14px">Versi form 11-12-2026</p>
+    <p class="hint" id="pubVer" style="text-align:center;font-size:11.5px;margin-top:14px">Versi form 13-12-2026</p>
     <div id="pubCek" hidden>
       <div class="card"><div class="row c2"><label class="f">No. ticket<input class="in" id="pcNo" placeholder="TK-2612-0001" autocomplete="off"></label><label class="f">Kode (ada di email)<input class="in" id="pcKode" autocomplete="off"></label></div>
         <button class="btn primary" id="pcGo" style="margin-top:10px">Cek status</button><p class="pub-err" id="pcErr"></p><div id="pcMine"></div></div>
@@ -1457,25 +1457,7 @@ $("#asImport").onchange=async e=>{ const f=e.target.files[0]; e.target.value="";
 
 /* ================= HALAMAN PUBLIK: lapor & cek ticket (tanpa login) ================= */
 const QS=new URLSearchParams(location.search), PUBMODE=QS.has("lapor")||QS.has("tiket");
-let PF_LAST=null, PF_PH=[], PF_T0=Date.now(), PF_PRIO="Normal", PF_EMP=null, PUB_EMP_ON=true, PF_AC=[], PF_ACI=-1, PF_ACT=null, PF_ACSEQ=0;
-/* dropdown nama per divisi */
-const PF_DIVCACHE={};
-function pfNameMode(manual){ const sel=$("#pfNamaSel"), inp=$("#pfNama"); inp.hidden=!manual&&PUB_EMP_ON; if(manual){ sel.value="__other"; } if(!inp.hidden&&manual) inp.focus(); }
-async function pfLoadNames(div,pickK){ const sel=$("#pfNamaSel"); pfClearEmp(); $("#pfAcHint").textContent="";
-  if(!PUB_EMP_ON){ sel.hidden=true; $("#pfNama").hidden=false; return; }
-  if(!div){ sel.disabled=true; sel.innerHTML='<option value="">— Pilih divisi dulu —</option>'; $("#pfNama").hidden=true; return; }
-  sel.disabled=true; sel.innerHTML='<option value="">Memuat nama…</option>';
-  let list=PF_DIVCACHE[div]; if(!list){ try{ list=PF_DIVCACHE[div]=await call("employeesByDiv",[div]); }catch(_){ list=[]; } }
-  if($("#pfDiv").value!==div) return;
-  sel.innerHTML=(list.length?'<option value="">— Pilih nama Anda —</option>':'<option value="">(belum ada data nama di divisi ini)</option>')+list.map((e,i)=>`<option value="${i}">${esc(e.nama)}</option>`).join("")+'<option value="__other">Nama saya tidak ada di daftar…</option>';
-  sel.disabled=false; sel._list=list; $("#pfNama").hidden=true; $("#pfNama").value="";
-  if(pickK){ const i=list.findIndex(e=>e.k===pickK); if(i>=0){ sel.value=String(i); pfSetEmp(list[i]); } }
-  else if(!list.length){ pfNameMode(true); } }
-$("#pfNamaSel").addEventListener("change",()=>{ const sel=$("#pfNamaSel"), v=sel.value;
-  if(v==="__other"){ pfClearEmp(); $("#pfNama").value=""; $("#pfNama").hidden=false; $("#pfNama").focus(); $("#pfAcHint").textContent="Tulis nama lengkap, lalu isi email secara manual."; return; }
-  $("#pfNama").hidden=true; if(v===""){ pfClearEmp(); $("#pfNama").value=""; return; } pfSetEmp(sel._list[+v]); });
-$("#pfDivSel").addEventListener("change",()=>setTimeout(()=>pfLoadNames($("#pfDiv").value),0));   // tunggu divPicker memperbarui nilai divisi
-$("#pfDiv").addEventListener("change",()=>{ pfLoadNames($("#pfDiv").value); });
+let PF_DIR=[], PF_LAST=null, PF_PH=[], PF_T0=Date.now(), PF_PRIO="Normal", PF_EMP=null, PUB_EMP_ON=true, PF_AC=[], PF_ACI=-1, PF_ACT=null, PF_ACSEQ=0;
 /* isi otomatis dari data karyawan: ketik nama → pilih → divisi & email terisi (email disamarkan, diisi lengkap oleh server) */
 function pfSetEmp(e){ PF_EMP=e; $("#pfNama").value=e.nama; const h=$("#pfAcHint"); if(h){ h.textContent="✓ Data karyawan ditemukan"; h.className="ac-hint ok"; } if(e.divisi) $("#pfDivSel")._set(e.divisi);
   const chip=(id,inp,val,label)=>{ if(val){ $(id).hidden=false; $(id).innerHTML=`<span>${esc(val)} <small>· ${label}</small></span><a data-ganti="${inp}">Ganti</a>`; $(inp).hidden=true; $(inp).value=""; } else { $(id).hidden=true; $(inp).hidden=false; } };
@@ -1486,11 +1468,20 @@ function pfAcRender(){ const a=$("#pfAc"); if(!PF_AC.length){ pfAcClose(); retur
   a.innerHTML=PF_AC.map((e,i)=>`<button type="button" role="option" class="${i===PF_ACI?"on":""}" data-aci="${i}">${esc(e.nama)}<span>${esc(e.divisi||"")}</span></button>`).join(""); a.hidden=false; $("#pfNama").setAttribute("aria-expanded","true"); }
 $("#pfNama").addEventListener("input",()=>{ const q=$("#pfNama").value.trim(), h=$("#pfAcHint"); if(PF_EMP&&q!==PF_EMP.nama) pfClearEmp();
   clearTimeout(PF_ACT); h.className="ac-hint"; if(!PUB_EMP_ON||q.length<2){ PF_AC=[]; pfAcClose(); h.textContent=""; return; }
+  if(PF_DIR.length){ PF_AC=pfFind(q); PF_ACI=PF_AC.length?0:-1; pfAcRender(); h.textContent=PF_AC.length?"Pilih nama Anda dari daftar":"Nama tidak ada di data karyawan. Lanjutkan isi divisi & email secara manual."; return; }
   h.textContent="Mencari di data karyawan…";
   PF_ACT=setTimeout(async()=>{ const seq=++PF_ACSEQ; try{ const r=await call("searchEmployees",[q]); if(seq!==PF_ACSEQ) return; PF_AC=r||[]; PF_ACI=-1; pfAcRender();
       h.textContent=PF_AC.length?"Pilih nama Anda dari daftar":"Nama tidak ada di data karyawan. Lanjutkan isi divisi & email secara manual."; }
     catch(_){ if(seq===PF_ACSEQ) h.textContent=""; } },220); });
-$("#pfNama").addEventListener("focus",()=>{ if(PF_AC.length&&!PF_EMP) pfAcRender(); });
+/* cari di daftar nama (langsung di perangkat, tanpa menunggu server) */
+function pfFind(q){ const ws=q.toLowerCase().split(/\s+/).filter(Boolean), div=$("#pfDiv").value;
+  return PF_DIR.filter(e=>{ const n=String(e.nama).toLowerCase(); return ws.every(w=>n.indexOf(w)>=0); })
+    .map(e=>{ const n=String(e.nama).toLowerCase(); return {e,s:(n.indexOf(ws[0])===0?0:n.indexOf(" "+ws[0])>=0?1:2)+(div&&e.divisi!==div?0.5:0)}; })
+    .sort((a,b)=>a.s-b.s||String(a.e.nama).localeCompare(String(b.e.nama))).slice(0,8).map(x=>x.e); }
+$("#pfNama").addEventListener("focus",()=>{ if(PF_EMP) return; const q=$("#pfNama").value.trim(), div=$("#pfDiv").value;
+  if(q.length>=2&&PF_DIR.length){ PF_AC=pfFind(q); }
+  else if(!q&&div&&PF_DIR.length){ PF_AC=PF_DIR.filter(e=>e.divisi===div).sort((a,b)=>String(a.nama).localeCompare(String(b.nama))); }   // sudah pilih divisi → tampilkan nama di divisi itu
+  PF_ACI=-1; if(PF_AC.length) pfAcRender(); });
 $("#pfNama").addEventListener("keydown",e=>{ if($("#pfAc").hidden) return;
   if(e.key==="ArrowDown"){ e.preventDefault(); PF_ACI=Math.min(PF_AC.length-1,PF_ACI+1); pfAcRender(); }
   else if(e.key==="ArrowUp"){ e.preventDefault(); PF_ACI=Math.max(0,PF_ACI-1); pfAcRender(); }
@@ -1505,11 +1496,12 @@ function pubView(v){ $("#pubSeg").querySelectorAll("button").forEach(b=>b.classL
 async function pubInit(){ document.body.classList.add("pubmode"); ["#loading","#login","#actions"].forEach(x=>{ const e=$(x); if(e) e.hidden=true; });
   document.querySelector("header.top").hidden=true; document.querySelector("main").hidden=true; $("#pub").hidden=false; document.title="Helpdesk IT – Lapor Masalah";
   let last={}; try{ last=JSON.parse(localStorage.getItem("lhit-pub")||"{}"); $("#pfNama").value=last.nama||""; $("#pfEmail").value=last.email||""; }catch(e){}
-  divPicker("#pfDivSel","#pfDiv",null,last.divisi); PF_LAST=last;
+  divPicker("#pfDivSel","#pfDiv",null,last.divisi); PF_LAST=last; if(last.emp&&last.emp.k) pfSetEmp(last.emp);
   $("#pfPrio").innerHTML=["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("");
   $("#pfKat").innerHTML=["Komputer / Laptop","Printer / Scanner","Internet / WiFi","Email","Aplikasi / Software","Akun & Password","CCTV","Permintaan perangkat baru","Lainnya"].map(c=>`<option>${esc(c)}</option>`).join("");
   call("ticketMeta",[]).then(m=>{ if(m.company) $("#pubCo").textContent=m.company; PUB_EMP_ON=!!m.emp; if(m.divs&&m.divs.length){ const cur=$("#pfDiv").value; divPicker("#pfDivSel","#pfDiv",m.divs,cur); }
-    if(PUB_EMP_ON) pfLoadNames($("#pfDiv").value,PF_LAST&&PF_LAST.emp&&PF_LAST.emp.k); else { $("#pfNamaSel").hidden=true; $("#pfNama").hidden=false; if(PF_LAST&&PF_LAST.nama) $("#pfNama").value=PF_LAST.nama; } if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
+    PF_DIR=m.dir||[]; if(PF_EMP&&PF_DIR.length&&!PF_DIR.some(e=>e.k===PF_EMP.k)) pfClearEmp();   // karyawan sudah tidak ada di data
+    if(m.cats&&m.cats.length){ const v=$("#pfKat").value; $("#pfKat").innerHTML=m.cats.map(c=>`<option>${esc(c)}</option>`).join(""); if(m.cats.indexOf(v)>=0) $("#pfKat").value=v; } }).catch(()=>{});
   if(QS.get("tiket")){ pubView("cek"); $("#pcNo").value=QS.get("tiket"); $("#pcKode").value=QS.get("kode")||""; if(QS.get("kode")) pubCheck(); } else pubView("form"); }
 $("#pubSeg").onclick=e=>{ const b=e.target.closest("[data-pv]"); if(b) pubView(b.dataset.pv); };
 $("#pfPrio").onclick=e=>{ const b=e.target.closest("[data-p]"); if(!b) return; PF_PRIO=b.dataset.p; $("#pfPrio").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); };
