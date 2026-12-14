@@ -288,6 +288,8 @@ dialog.setdlg.em-dlg{max-width:min(980px,calc(100vw - 24px));width:980px}.em-lis
 .lb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}
 .fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:28px;padding:14px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 @media(min-width:721px){.fab{display:none}}
+.tkdlg .row.c2{align-items:start}
+@keyframes nudge{0%,100%{transform:none}25%{transform:scale(1.25)}50%{transform:scale(.95)}75%{transform:scale(1.15)}}.nudge{animation:nudge .45s ease}
 .task .more{display:none}
 @media(max-width:640px){
   main{padding:12px 10px 150px}
@@ -1188,16 +1190,23 @@ function openTicket(t){ if(!t) return; TK_CUR=t; $("#tkNo").textContent=t.no+" �
         <label class="f">Email ke pelapor<span style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);padding:9px 0"><input type="checkbox" id="tkMail" checked style="width:16px;height:16px"> Kirim kabar ke ${esc(t.email)}</span></label></div>
       <label class="f">Catatan / jawaban untuk pelapor<textarea class="in" id="tkNote" rows="3" placeholder="Contoh: Sudah diganti kabel LAN, silakan dicoba lagi."></textarea></label>
       <p class="hint" style="margin:0">Status Diproses, Menunggu user, dan Selesai otomatis tercatat di <b>Aktivitas hari ini</b> (laporan harian).</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="tkSave">Simpan</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="tkSave">Simpan</button><span style="flex:1"></span><button class="btn" id="tkDel" style="color:var(--bad);border-color:#f0c4bd">🗑 Hapus ticket</button></div>
       <div class="tk-link">Link status untuk pelapor: <a href="${esc(t.link)}" target="_blank" rel="noopener">buka</a><button class="btn sm" id="tkCopyL">Salin</button></div>
     </div>`;
   const d=$("#tkDlg"); if(!d.open) d.showModal(); }
 $("#tkClose").onclick=()=>$("#tkDlg").close();
-$("#tkDlg").addEventListener("click",async e=>{ if(e.target.id==="tkDlg"){ $("#tkDlg").close(); return; }
+$("#tkDlg").addEventListener("click",async e=>{ if(e.target.id==="tkDlg") return;   // dikunci: klik di luar tidak menutup
   const a=e.target.closest("[data-tkatt]"); if(a){ openAttachment(TK_CUR.lampiran[+a.dataset.tkatt]); return; }
   const q=e.target.closest("[data-q]"); if(q){ $("#tkSt").value=q.dataset.q; if(q.dataset.q==="Menunggu user") $("#tkNote").focus(); else if(q.dataset.q!=="Selesai") saveTicket(); else $("#tkNote").focus(); return; }
   if(e.target.id==="tkCopyL"){ try{ await navigator.clipboard.writeText(TK_CUR.link); toast("Link status disalin"); }catch(_){ prompt("Salin link:",TK_CUR.link); } return; }
-  if(e.target.id==="tkSave") saveTicket(); });
+  if(e.target.id==="tkSave") saveTicket();
+  if(e.target.id==="tkDel") delTicket(); });
+async function delTicket(){ const t=TK_CUR; if(!t) return;
+  const why=prompt(`Hapus ticket ${t.no}?\n"${t.judul}"\n\nTicket dipindah ke sheet "Ticket Terhapus" (aktivitas yang sudah tercatat tetap ada).\nAlasan (opsional), lalu OK untuk menghapus:`,"Data uji / dobel");
+  if(why===null) return; const b=$("#tkDel"); b.disabled=true; b.textContent="Menghapus…";
+  try{ await run("deleteTicket",t.no,why); TKS=(TKS||[]).filter(x=>x.no!==t.no); if(CACHE){ CACHE.tks=TKS; cacheSave(); }
+    TK_CUR=null; $("#tkDlg").close(); renderTickets(); renderTkStats(); tkBadge(TKS.filter(x=>x.status==="Baru").length); toast("🗑 Ticket "+t.no+" dihapus"); }
+  catch(e){ toast(e.message); b.disabled=false; b.textContent="🗑 Hapus ticket"; } }
 async function saveTicket(){ const t=TK_CUR; if(!t) return; const st=$("#tkSt").value, note=$("#tkNote").value.trim(), b=$("#tkSave");
   if(st===t.status&&!note){ toast("Pilih status baru atau tulis catatan"); return; }
   b.disabled=true; b.textContent="Menyimpan…"; const today=iso(new Date());
@@ -1241,7 +1250,7 @@ async function openWaForm(prefill){ await empEnsure(); if(!TKS){ if(!CACHE) CACH
     <p class="wa-tip">Di HP: tekan lama pesan WhatsApp → Salin → kembali ke sini → tombol Tempel. Pilih beberapa pesan sekaligus agar jam & nama ikut terbaca.</p>
     <div class="row c2"><label class="f">Masuk lewat<select class="in" id="waSrc">${["WhatsApp","Telepon","Datang langsung","Email"].map(x=>`<option>${x}</option>`).join("")}</select></label>
       <label class="f">Waktu permintaan masuk<input class="in" type="datetime-local" id="waAt" value="${toLocalDT(new Date())}"></label></div>
-    <div class="row c2"><label class="f">Nama pelapor *<input class="in" id="waNama" list="dlTkP" autocomplete="off"><span class="ppl" id="waPpl"></span></label><label class="f">Divisi<select class="in" id="waDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="waDiv" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
+    <div class="row c2"><label class="f">Nama pelapor *<input class="in" id="waNama" list="dlTkP" autocomplete="off"><span class="ppl" id="waPpl" hidden style="display:none"></span></label><label class="f">Divisi<select class="in" id="waDivSel"><option value="">— Pilih divisi —</option></select><input class="in" id="waDiv" placeholder="Tulis nama divisi" hidden style="margin-top:6px"></label></div>
     <datalist id="dlTkP">${[...ppl.values()].map(p=>`<option value="${esc(p.nama)}">${esc(p.divisi||"")}</option>`).join("")}</datalist>
     <div class="row c2"><label class="f">No. WA<input class="in" id="waTelp" type="tel"></label><label class="f">Email (opsional)<input class="in" id="waEmail" type="email"></label></div>
     <div class="row c2"><label class="f">Kategori<select class="in" id="waKat">${cats.map(c=>`<option>${c}</option>`).join("")}</select></label><div class="f"><span>Urgensi</span><div class="prio" id="waPrio">${["Rendah","Normal","Tinggi","Darurat"].map(p=>`<button type="button" data-p="${p}" aria-pressed="${p==="Normal"}">${p}</button>`).join("")}</div></div></div>
@@ -1699,7 +1708,9 @@ $("#bkExport").onclick=async()=>{ const pin=$("#bkPin").value.trim(); if(!pin){ 
   b.disabled=false; b.textContent=t; };
 $("#bkPin").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#bkExport").click(); } });
 $("#setClose").onclick=()=>$("#setDlg").close();
-$("#setDlg").addEventListener("click",e=>{ if(e.target.id==="setDlg") $("#setDlg").close(); });
+/* jendela pengisian data dikunci: klik di luar / tombol Esc tidak menutup; tutup lewat × atau Batal */
+["#tkDlg","#asDlg","#emDlg","#setDlg"].forEach(id=>{ const d=$(id); if(!d) return;
+  d.addEventListener("cancel",e=>{ e.preventDefault(); const x=d.querySelector(".x,[id$=Close]"); if(x){ x.classList.remove("nudge"); void x.offsetWidth; x.classList.add("nudge"); } }); });
 $("#setLogout").onclick=()=>logout();
 
 /* ---------- batas salah PIN ---------- */
