@@ -42,6 +42,11 @@ textarea.in{min-height:76px;resize:vertical}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}
 .btn.danger{color:var(--bad)}.btn.sm{padding:5px 10px;font-size:13px}
+.head2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.head2 .hint{margin:0}.hd-date{display:flex;align-items:center;gap:8px}.hd-date .in{width:auto;padding:5px 8px}
+.hd-clk{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.hd-day b{color:var(--ink);font-weight:600}
+.ct.sm{font-size:17px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+@media(max-width:640px){.head2{gap:6px}.hd-date{width:100%}.hd-date .in{flex:1}.hd-clk{width:100%;justify-content:space-between}.hd-clk #greet{display:none}}
 .head{display:grid;gap:14px;margin-bottom:14px}@media(min-width:820px){.head{grid-template-columns:1fr 400px}}
 .clock{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px}
 .clock b{font-family:"IBM Plex Sans Condensed",sans-serif;font-size:24px}
@@ -283,6 +288,25 @@ dialog.setdlg.em-dlg{max-width:min(980px,calc(100vw - 24px));width:980px}.em-lis
 .lb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}
 .fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:28px;padding:14px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 @media(min-width:721px){.fab{display:none}}
+.task .more{display:none}
+@media(max-width:640px){
+  main{padding:12px 10px 150px}
+  .card{padding:14px}
+  .task{padding:8px;gap:6px}
+  .task .more{display:block;grid-column:1/-1;justify-self:start;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;padding:2px 4px;cursor:pointer}
+  .task:not(.open) .extra,.task:not(.open) .atts{display:none}
+  .task.open .more{display:none}
+  .actions{padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+  .actions-in{gap:6px}
+  .stwrap{flex:1 1 100%}
+  #st{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .actions .btn{padding:11px 10px}
+  .fab{bottom:calc(118px + env(safe-area-inset-bottom));padding:12px 16px;font-size:14px}
+  body:has(#actions[hidden]) .fab{bottom:calc(18px + env(safe-area-inset-bottom))}
+  .dar{padding:12px}
+  .quick .in{min-width:0}
+  textarea.in{min-height:72px}
+}
 .wa-paste{width:100%;padding:12px;font-size:15px}.ppl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ppl button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer}
 @media(max-width:640px){dialog.tkdlg{max-width:100vw;width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}.tkdlg .set-body{max-height:calc(100dvh - 70px)}
   .tkdlg .prio button,.pub-form .prio button{padding:9px 13px}.tkdlg .in{font-size:16px}}
@@ -372,20 +396,18 @@ label.f.has-tr{position:relative}
 <section id="v-write">
   <div class="lockbar" id="lockBar" hidden><span class="lk-ic" aria-hidden="true">🔒</span><div id="lockTxt"></div><div class="lk-btns"><button class="btn sm" id="lkReload">Muat versi terbaru</button><button class="btn sm primary" id="lkTake">Edit di sini</button></div></div>
   <div id="banner"></div>
-  <div class="head">
-    <div>
-      <label class="hint" style="display:flex;gap:8px;align-items:center">Laporan untuk tanggal <input type="date" id="date" class="in" style="width:auto;padding:4px 8px"></label>
-      <div class="card clock"><div><span class="hint" id="greet"></span><br><b id="cDay"></b><div class="full" id="cDate"></div></div><div class="ct" id="cTime" role="timer"></div></div>
-    </div>
-    <div class="card"><h2 style="font-size:15px">Status sistem <span class="hint">ketuk untuk ubah</span></h2><div class="sys-grid" id="sys"></div></div>
+  <div class="head2">
+    <label class="hd-date"><span class="hint">Laporan tanggal</span><input type="date" id="date" class="in"></label>
+    <div class="hd-clk"><span class="hint" id="greet"></span><span class="hd-day"><b id="cDay"></b>, <span id="cDate"></span></span><span class="ct sm" id="cTime" role="timer"></span></div>
   </div>
+  <div id="sys" hidden style="display:none"></div>
   <div class="card ot" id="otBox" hidden>
     <h2>Lembur hari libur <span class="hint" id="otDur"></span></h2>
     <p class="hint">Sabtu dan Minggu dicatat sebagai lembur. Alasan wajib diisi.</p>
     <div class="row c2"><label class="f">Mulai<input type="time" class="in" id="lMulai"></label><label class="f">Selesai<input type="time" class="in" id="lSelesai"></label></div>
     <label class="f" style="margin-top:10px">Alasan / pekerjaan tambahan<textarea class="in" id="lAlasan"></textarea></label>
   </div>
-  <div class="card col" id="chkCard"><button class="ctg" id="chkTg" aria-expanded="false"><span class="chev">›</span><h2>Checklist rutin</h2><span class="csum" id="chkSum"></span></button>
+  <div class="card col" id="chkCard" hidden style="display:none"><button class="ctg" id="chkTg" aria-expanded="false"><span class="chev">›</span><h2>Checklist rutin</h2><span class="csum" id="chkSum"></span></button>
     <div class="cbody"><div class="cin"><p class="hint" id="chkHint" style="margin-top:8px"></p><div id="checks"></div></div></div></div>
   <div class="card">
     <h2>Aktivitas hari ini</h2><p class="hint">Ketik pekerjaan lalu Enter. Bisa tempel banyak baris sekaligus. Tandai ★ untuk pekerjaan utama.</p>
@@ -767,7 +789,7 @@ function applyReport(date,g){
   if(g.report) R=JSON.parse(JSON.stringify(g.report));
   else R={date,version:0,name:INIT.name,status:"",lembur:{},systems:{},decision:"",issues:"",plan:"",notes:"",ko:{},
     weekly:PREV?PREV.weekly:"", tasks:PREV?PREV.tasks.filter(t=>t.status!=="Selesai").map(t=>({...t,dari:t.dari||PREV.date})):[],
-    checks:INIT.settings.checklist.map(l=>({label:l,done:false,at:"",issue:false,note:""}))};
+    checks:[]};   // checklist rutin tidak dipakai lagi
   R.date=date; R.ko=R.ko||{}; R.lembur=R.lembur||{}; R.systems=R.systems||{}; SYSTEMS.forEach(s=>R.systems[s]=R.systems[s]||"Normal");
   $("#date").value=date; FIELDS.forEach(f=>document.querySelector(`[data-f=${f}]`).value=R[f]||"");
   ["mulai","selesai","alasan"].forEach(k=>$("#l"+k[0].toUpperCase()+k.slice(1)).value=R.lembur[k]||"");
@@ -800,15 +822,17 @@ function renderChecks(){
   $("#chkSum").innerHTML=`${n}/${R.checks.length} selesai${iss?`, <span class="bad">${iss} masalah</span>`:""}`;
   $("#checks").innerHTML=R.checks.map((c,i)=>{ const open=c.note||c.issue||c._open; return `<div class="chk${c.issue?" issue":""}"><label><input type="checkbox" data-ci="${i}"${c.done?" checked":""}><span>${esc(c.label)}</span></label>${c.at?`<time>${esc(c.at)}</time>`:"<span></span>"}<button class="nb" data-cn="${i}" title="Catatan">✎</button>${open?`<div class="ex"><input class="in" data-cnote="${i}" value="${esc(c.note||"")}" placeholder="Catatan atau masalah"><label style="color:var(--bad);font-size:13px"><input type="checkbox" data-ciss="${i}"${c.issue?" checked":""}> Ada masalah</label></div>`:""}</div>`; }).join("");
 }
+const TK_OPEN=new WeakSet();
 function renderTasks(){
   const cats=INIT.settings.categories;
-  $("#tasks").innerHTML=R.tasks.length?R.tasks.map((t,i)=>({t,i})).reverse().map(({t,i})=>`<div class="task" data-i="${i}" data-st="${esc(t.status)}">
+  $("#tasks").innerHTML=R.tasks.length?R.tasks.map((t,i)=>({t,i})).reverse().map(({t,i})=>`<div class="task${TK_OPEN.has(t)||t.user||t.div||t.ket||(t.att&&t.att.length)?" open":""}" data-i="${i}" data-st="${esc(t.status)}">
     <div class="lead"><span class="no">${i+1}</span><button class="star" data-star="${i}" aria-pressed="${!!t.utama}">★</button></div>
     <input class="in" data-k="desc" value="${esc(t.desc)}">
     <div class="meta"><select class="in" data-k="cat">${cats.map(c=>`<option${c===t.cat?" selected":""}>${esc(c)}</option>`).join("")}</select>
       <select class="in" data-k="status">${STATUS.map(c=>`<option${c===t.status?" selected":""}>${c}</option>`).join("")}</select>
       <input class="in" type="time" data-k="time" value="${esc(t.time||"")}"></div>
     <button class="x" data-del="${i}" title="Hapus">×</button>
+    <button class="more" data-more="${i}" type="button">＋ User, keterangan, lampiran</button>
     <div class="extra"><input class="in" data-k="user" list="dlUser" value="${esc(t.user||"")}" placeholder="User yang meminta"><input class="in" data-k="div" list="dlDiv" value="${esc(t.div||"")}" placeholder="Divisi / jabatan"><input class="in ket" data-k="ket" value="${esc(t.ket||"")}" placeholder="Keterangan (opsional)"></div>
     <div class="atts">${(t.att||[]).map((a,k)=>`<span class="chip${a.uploading?" up":""}"><button class="chip-open" data-aopen="${i}:${k}" title="Lihat ${esc(a.name)}">${a.mime&&a.mime.indexOf("image/")===0?"🖼":"📄"} ${esc(a.name)}</button>${a.uploading?'<i class="sp"></i>':`<button class="chip-x" data-adel="${i}:${k}" aria-label="Hapus lampiran">×</button>`}</span>`).join("")}<label class="att-add" title="Tambah lampiran (foto/PDF, maks 10 MB)">📎 Lampiran<input type="file" hidden multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt" data-att="${i}"></label></div>
     ${t.dari?`<div class="carry">Lanjutan dari ${esc(t.dari)}</div>`:""}${t.ticket?`<div class="carry">🎫 Dari ticket ${esc(t.ticket)}</div>`:""}</div>`).join(""):`<p class="hint">Belum ada aktivitas.</p>`;
@@ -903,7 +927,7 @@ async function translate(fs){ const src={}; fs.forEach(f=>src[f]=R[f]||""); $("#
 $("#saveBtn").onclick=()=>save(false);
 $("#sendBtn").onclick=()=>{
   const d=R.tasks.filter(t=>t.status==="Selesai").length, n=R.checks.filter(c=>c.done).length;
-  $("#cfBody").innerHTML=`<li><span>Tanggal</span><b>${esc(fmtLong(R.date))}</b></li><li><span>Aktivitas</span><b>${R.tasks.length} (${d} selesai)</b></li><li><span>Checklist</span><b>${n}/${R.checks.length}</b></li>`;
+  $("#cfBody").innerHTML=`<li><span>Tanggal</span><b>${esc(fmtLong(R.date))}</b></li><li><span>Aktivitas</span><b>${R.tasks.length} (${d} selesai)</b></li>${R.checks.length&&n?`<li><span>Checklist</span><b>${n}/${R.checks.length}</b></li>`:""}`;
   const to=($("#pTo").value||INIT.settings.to||"").trim(); if(!to){ toast("Isi Email kepada di Pengaturan (ikon ⚙) dulu"); return; }
   $("#cfMailWrap").hidden=true; $("#cfBody").insertAdjacentHTML("beforeend",`<li><span>Kepada</span><b>${esc(to)}</b></li>${INIT.settings.cc?`<li><span>CC</span><b>${esc(INIT.settings.cc)}</b></li>`:""}`);
   $("#cfDlg").showModal(); };
@@ -988,7 +1012,7 @@ function detailHtml(r){
   const bad=Object.entries(r.systems||{}).filter(([,v])=>v&&v!=="Normal");
   const field=(lbl,txt,ko)=>String(txt||"").trim()?`<div class="dfield"><b>${lbl}</b><p>${esc(txt)}</p>${ko?`<p class="ko">${esc(ko)}</p>`:""}</div>`:"";
   return `${rows?`<div class="dwrap"><table class="dt"><tr><th>No</th><th>Jam</th><th>Aktivitas</th><th>User / Divisi</th><th>Status</th></tr>${rows}</table></div>`:'<p class="hint">Tidak ada aktivitas.</p>'}
-    <div class="dfield"><b>Checklist rutin</b><p>${cd} dari ${ch.length} selesai</p>${ci.length?`<ul>${ci.map(c=>`<li>${c.issue?'<span style="color:var(--bad)">⚠</span> ':""}${esc(c.label)}${c.note?`: ${esc(c.note)}`:""}</li>`).join("")}</ul>`:""}</div>
+    ${cd||ci.length?`<div class="dfield"><b>Checklist rutin</b><p>${cd} dari ${ch.length} selesai</p>${ci.length?`<ul>${ci.map(c=>`<li>${c.issue?'<span style="color:var(--bad)">⚠</span> ':""}${esc(c.label)}${c.note?`: ${esc(c.note)}`:""}</li>`).join("")}</ul>`:""}</div>`:""}
     ${bad.length?`<div class="dfield"><b>Status sistem</b><p>${bad.map(([k,v])=>esc(k+": "+v)).join(", ")}</p></div>`:""}
     ${field("Pengajuan",r.decision,r.ko&&r.ko.decision)}${field("Kendala",r.issues,r.ko&&r.ko.issues)}${field("Rencana besok",r.plan,r.ko&&r.ko.plan)}${field("Mingguan / bulanan",r.weekly)}${field("Catatan",r.notes,r.ko&&r.ko.notes)}`;
 }
@@ -1114,6 +1138,7 @@ async function openAttachment(a){
   }catch(e){ $("#attBody").innerHTML=`<p class="hint" style="color:var(--bad)">Gagal memuat: ${esc(e.message)}</p>`; }
 }
 $("#tasks").addEventListener("change",e=>{ const inp=e.target.closest("[data-att]"); if(!inp) return; const files=[...inp.files]; inp.value=""; if(files.length) addAttachments(+inp.dataset.att,files); });
+$("#tasks").addEventListener("click",e=>{ const m=e.target.closest("[data-more]"); if(!m) return; const row=m.closest(".task"); TK_OPEN.add(R.tasks[+m.dataset.more]); row.classList.add("open"); const f=row.querySelector('[data-k="user"]'); if(f) f.focus(); });
 $("#tasks").addEventListener("click",async e=>{
   const o=e.target.closest("[data-aopen]"); if(o){ const [i,k]=o.dataset.aopen.split(":").map(Number); openAttachment((R.tasks[i].att||[])[k]); return; }
   const x=e.target.closest("[data-adel]"); if(x){ const [i,k]=x.dataset.adel.split(":").map(Number), a=R.tasks[i].att[k];
