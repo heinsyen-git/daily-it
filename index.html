@@ -1160,7 +1160,7 @@ const prPill=p=>p==="Darurat"?`<span class="pill urg">Darurat</span>`:p==="Tingg
 function ago(s){ if(!s) return ""; const d=new Date(String(s).replace(" ","T")), m=Math.round((Date.now()-d)/60000); if(isNaN(m)) return s;
   if(m<1) return "baru saja"; if(m<60) return m+" menit lalu"; if(m<1440) return Math.round(m/60)+" jam lalu"; if(m<2880) return "kemarin"; return d.toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}); }
 function tkBadge(n){ const b=$("#tkBadge"); if(!b) return; b.hidden=!n; b.textContent=n>99?"99+":String(n||""); }
-async function loadTickets(){ if(!TKS){ try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.tks){ TKS=CACHE.tks; renderTickets(); } }catch(e){} }
+async function loadTickets(){ if(TKS) renderTickets(); else { try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.tks){ TKS=CACHE.tks; renderTickets(); } }catch(e){} }
   try{ TKS=await run("listTickets"); if(CACHE){ CACHE.tks=TKS; cacheSave(); } renderTickets(); renderTkStats(); tkBadge(TKS.filter(t=>t.status==="Baru").length); }
   catch(e){ $("#tkList").innerHTML=`<p class="hint" style="color:var(--bad)">${esc(/tidak dikenal: listTickets/i.test(e.message)?"Fitur ticket belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal memuat ticket: "+e.message)}</p>`; } }
 function renderTickets(){ if(!TKS) return; const q=$("#tkQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -1203,20 +1203,29 @@ $("#tkDlg").addEventListener("click",async e=>{ if(e.target.id==="tkDlg") return
   if(e.target.id==="tkDel") delTicket(); });
 async function delTicket(){ const t=TK_CUR; if(!t) return;
   const why=prompt(`Hapus ticket ${t.no}?\n"${t.judul}"\n\nTicket dipindah ke sheet "Ticket Terhapus" (aktivitas yang sudah tercatat tetap ada).\nAlasan (opsional), lalu OK untuk menghapus:`,"Data uji / dobel");
-  if(why===null) return; const b=$("#tkDel"); b.disabled=true; b.textContent="Menghapus…";
-  try{ await run("deleteTicket",t.no,why); TKS=(TKS||[]).filter(x=>x.no!==t.no); if(CACHE){ CACHE.tks=TKS; cacheSave(); }
-    TK_CUR=null; $("#tkDlg").close(); renderTickets(); renderTkStats(); tkBadge(TKS.filter(x=>x.status==="Baru").length); toast("🗑 Ticket "+t.no+" dihapus"); }
-  catch(e){ toast(e.message); b.disabled=false; b.textContent="🗑 Hapus ticket"; } }
-async function saveTicket(){ const t=TK_CUR; if(!t) return; const st=$("#tkSt").value, note=$("#tkNote").value.trim(), b=$("#tkSave");
+  if(why===null) return; const keep=TKS.slice();
+  TKS=TKS.filter(x=>x.no!==t.no); TK_CUR=null; $("#tkDlg").close(); renderTickets(); tkBadge(TKS.filter(x=>x.status==="Baru").length); toast("🗑 Ticket "+t.no+" dihapus");
+  try{ await (TK_Q.get(t.no)||Promise.resolve()); await run("deleteTicket",t.no,why); if(CACHE){ CACHE.tks=TKS; cacheSave(); } renderTkStats(); }
+  catch(e){ TKS=keep; renderTickets(); tkBadge(TKS.filter(x=>x.status==="Baru").length); toast("⚠ Gagal menghapus "+t.no+": "+e.message); } }
+/* simpan ticket: tampilan langsung berubah (tanpa menunggu server), server diproses di belakang */
+const nowStr=()=>{ const d=new Date(),p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const TK_Q=new Map(), TK_BASE=new Map(), TK_PEND=new Map();   // TK_BASE: versi terakhir yang dikonfirmasi server   // antrean per ticket agar simpan beruntun tetap berurutan
+async function saveTicket(){ const t=TK_CUR; if(!t) return; const st=$("#tkSt").value, note=$("#tkNote").value.trim(), notify=$("#tkMail").checked;
   if(st===t.status&&!note){ toast("Pilih status baru atau tulis catatan"); return; }
-  b.disabled=true; b.textContent="Menyimpan…"; const today=iso(new Date());
-  try{ if(R&&R.date===today&&dirty&&!RO) await save(false,true);   // simpan ketikan laporan dulu agar tidak bentrok
-    const r=await run("updateTicket",t.no,{st,note,notify:$("#tkMail").checked,base:t.diperbarui});
-    const i=TKS.findIndex(x=>x.no===t.no); if(i>=0) TKS[i]=r.ticket; renderTickets(); tkBadge(TKS.filter(x=>x.status==="Baru").length); openTicket(r.ticket);
-    toast(r.activity?"✓ Ticket disimpan & tercatat di aktivitas hari ini":"✓ Ticket disimpan");
-    if(r.activity){ if(CACHE){ delete CACHE.rep[r.today]; cacheSave(); } try{ const g=await getRep(r.today); if(R&&R.date===r.today&&!dirty) applyReport(r.today,g); }catch(_){} } }
-  catch(e){ toast(e.message.replace(/^KONFLIK:\s*/,"")); if(/KONFLIK/.test(e.message)){ await loadTickets(); const n=TKS&&TKS.find(x=>x.no===t.no); if(n) openTicket(n); } }
-  b.disabled=false; b.textContent="Simpan"; }
+  const prev=JSON.parse(JSON.stringify(t)), now=nowStr(); if(!TK_PEND.get(t.no)) TK_BASE.set(t.no,prev.diperbarui); TK_PEND.set(t.no,(TK_PEND.get(t.no)||0)+1);
+  const opt={...prev, status:st, diperbarui:now, catatan:note||prev.catatan, riwayat:(prev.riwayat||[]).concat([{at:now,by:(INIT&&INIT.name)||"IT",st,note,_pending:true}])};
+  if(st!=="Baru"&&!opt.direspon) opt.direspon="baru saja"; if(st==="Selesai"&&!opt.selesai) opt.selesai=now;
+  const put=x=>{ const i=TKS.findIndex(y=>y.no===x.no); if(i>=0) TKS[i]=x; renderTickets(); tkBadge(TKS.filter(y=>y.status==="Baru").length); if(TK_CUR&&TK_CUR.no===x.no&&$("#tkDlg").open) openTicket(x); };
+  put(opt); $("#tkNote").value=""; toast("✓ Ticket "+(st!==prev.status?st:"disimpan")+" · menyinkronkan…");
+  const job=(TK_Q.get(t.no)||Promise.resolve()).then(async()=>{
+    const today=iso(new Date());
+    try{ if(R&&R.date===today&&dirty&&!RO) await save(false,true);
+      const r=await run("updateTicket",t.no,{st,note,notify,base:TK_BASE.get(t.no)}); TK_BASE.set(t.no,r.ticket.diperbarui);
+      put(r.ticket); if(CACHE){ CACHE.tks=TKS; cacheSave(); } renderTkStats();
+      if(r.activity){ toast("✓ Tersimpan & tercatat di aktivitas hari ini"); if(CACHE){ delete CACHE.rep[r.today]; cacheSave(); } try{ const g=await getRep(r.today); if(R&&R.date===r.today&&!dirty) applyReport(r.today,g); }catch(_){} } }
+    catch(e){ TK_BASE.delete(t.no); put(prev); toast("⚠ Gagal menyimpan "+t.no+": "+e.message.replace(/^KONFLIK:\s*/,""));
+      if(/KONFLIK/.test(e.message)){ await loadTickets(); const n=TKS&&TKS.find(x=>x.no===t.no); if(n&&$("#tkDlg").open&&TK_CUR&&TK_CUR.no===t.no) openTicket(n); } } });
+  TK_Q.set(t.no,job.catch(()=>{}).finally(()=>TK_PEND.set(t.no,Math.max(0,(TK_PEND.get(t.no)||1)-1)))); }
 
 /* ---------- pilihan divisi (dropdown + "Lainnya…") ---------- */
 const DIV_DEF=["C.E.O","DIRECTOR","COMPANY","ITAS","ITAS LAPANGAN","ACCOUNTING","HRD","LISENCE","CORPORATE DEVELOPMENT","CAFÉ"];
@@ -1328,7 +1337,7 @@ const asUrl=k=>location.origin+location.pathname+"?aset="+encodeURIComponent(k);
 function qrSvg(text){ const q=qrcode(0,"M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:4,margin:8,scalable:true}); }   // margin = area putih agar mudah di-scan
 const asCats=()=>(INIT&&INIT.settings&&INIT.settings.assetCats)||[{nama:"Laptop",kode:"LPT"},{nama:"Komputer / PC",kode:"PC"},{nama:"Printer / Scanner",kode:"PRN"},{nama:"Lainnya",kode:"LN"}];
 const konPill=k=>`<span class="pill ${k==="Baik"?"ok":k==="Rusak"?"bad":"warn"}">${esc(k||"Baik")}</span>`;
-async function loadAssets(){ if(!ASSETS){ try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.assets){ ASSETS=CACHE.assets; renderAssets(); } }catch(_){} }
+async function loadAssets(){ if(ASSETS) renderAssets(); else { try{ if(!CACHE) CACHE=cacheGet(); if(CACHE.assets){ ASSETS=CACHE.assets; renderAssets(); } }catch(_){} }
   if(AS_P) return AS_P;
   return AS_P=run("listAssets").then(l=>{ ASSETS=l; if(CACHE){ CACHE.assets=l; cacheSave(); } renderAssets(); return l; })
     .catch(e=>{ $("#asList").innerHTML=`<p class="hint" style="color:var(--bad)">${esc(/tidak dikenal: listAssets/i.test(e.message)?"Fitur aset belum aktif di server. Perbarui Code.gs lalu Terapkan > Kelola deployment > Versi baru.":"Gagal memuat aset: "+e.message)}</p>`; throw e; })
@@ -1954,7 +1963,14 @@ $("#lkReload").onclick=async()=>{ await acquire(R.date,false); await reloadLates
 $("#lkTake").onclick=()=>takeOver();
 document.addEventListener("visibilitychange",()=>{ if(document.hidden&&dirty&&!RO&&!saving) save(false,true); if(!document.hidden&&R&&RO) acquire(R.date,false).then(ok=>{ if(ok) reloadLatest(); }); });
 addEventListener("pagehide",()=>{ if(dirty&&!RO){ const p=payload(); call("saveReport",[p,false],true).catch(()=>{}); } releaseLock(true); });
-if(PUBMODE) pubInit(); else { tick(); boot(); }
+/* pemanasan: setelah aplikasi terbuka, data tab lain diambil diam-diam agar klik pertama langsung tampil */
+async function warm(){ if(!TOKEN||PUBMODE) return; if(!CACHE) CACHE=cacheGet(); const step=async f=>{ try{ await f(); }catch(_){} };
+  await step(async()=>{ if(TKS) return; const l=await run("listTickets"); if(!TKS){ TKS=l; CACHE.tks=l; cacheSave(); tkBadge(l.filter(t=>t.status==="Baru").length); } });
+  await step(async()=>{ const mo=$("#mMonth")&&$("#mMonth").value; if(!mo||CACHE.list[mo]) return; CACHE.list[mo]=await run("listReports",mo,"mine"); cacheSave(); });
+  await step(async()=>{ const d=$("#dDate")&&$("#dDate").value; if(!d||CACHE.dar[d]) return; CACHE.dar[d]=await run("getDar",d,""); cacheSave(); });
+  await step(async()=>{ if(ASSETS) return; const l=await run("listAssets"); if(!ASSETS){ ASSETS=l; CACHE.assets=l; cacheSave(); } });
+}
+if(PUBMODE) pubInit(); else { tick(); Promise.resolve(boot()).then(()=>setTimeout(warm,1200)).catch(()=>{}); }
 </script>
 </body>
 </html>
